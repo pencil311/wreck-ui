@@ -120,6 +120,13 @@
       .background.is-visible {
         opacity: 1;
       }
+      /* Every section's art is a full-screen layer in the same stack, and the
+         ones that are not on screen are only transparent, not gone: the last
+         of them sat over the Coach monitor and took its clicks. A background
+         that is not showing takes no pointer either. */
+      .background:not(.is-visible) {
+        pointer-events: none;
+      }
       .shade {
         z-index: 1;
         background: linear-gradient(to bottom, transparent 52%, rgba(0, 0, 0, .88) 100%);
@@ -637,6 +644,12 @@
         justify-content: space-between;
         align-items: flex-end;
         gap: 40px;
+        /* The section title is decoration: it spans the width and sits on the
+           same layer as the panels, so at some viewport sizes its box covered
+           the foot of a panel and swallowed the click on the last button.
+           Nothing in here is interactive, so the pointer passes straight
+           through. */
+        pointer-events: none;
       }
       .planet-content h1 {
         font-family: Aalto, 'Arial Narrow', sans-serif;
