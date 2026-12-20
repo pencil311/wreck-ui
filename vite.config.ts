@@ -12,11 +12,15 @@ export default defineConfig(() => {
       },
     },
     server: {
-      // The coach API runs as its own Express process; see server.ts.
+      // Dev mirrors production: /api/* is proxied to the deployed WRECK app so
+      // the browser stays on one origin and its session cookie keeps working.
+      // vercel.json carries the same rewrite in production.
       proxy: {
         '/api': {
-          target: 'http://localhost:' + (process.env.COACH_PORT || 8787),
+          target: 'https://wreck-alpha.vercel.app',
           changeOrigin: true,
+          secure: true,
+          cookieDomainRewrite: '',
         },
       },
       // HMR is disabled in AI Studio via DISABLE_HMR env var.

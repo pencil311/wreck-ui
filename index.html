@@ -120,6 +120,13 @@
       .background.is-visible {
         opacity: 1;
       }
+      /* Every section's art is a full-screen layer in the same stack, and the
+         ones that are not on screen are only transparent, not gone: the last
+         of them sat over the Coach monitor and took its clicks. A background
+         that is not showing takes no pointer either. */
+      .background:not(.is-visible) {
+        pointer-events: none;
+      }
       .shade {
         z-index: 1;
         background: linear-gradient(to bottom, transparent 52%, rgba(0, 0, 0, .88) 100%);
@@ -637,6 +644,12 @@
         justify-content: space-between;
         align-items: flex-end;
         gap: 40px;
+        /* The section title is decoration: it spans the width and sits on the
+           same layer as the panels, so at some viewport sizes its box covered
+           the foot of a panel and swallowed the click on the last button.
+           Nothing in here is interactive, so the pointer passes straight
+           through. */
+        pointer-events: none;
       }
       .planet-content h1 {
         font-family: Aalto, 'Arial Narrow', sans-serif;
@@ -1773,6 +1786,211 @@
       }
 
       /* RESPONSIVE */
+      /* GATE: sign-in and the setup prompt. Same glass card, same type and
+         accent as the panels; it only has to sit above the experience. */
+      .gate {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        background: var(--page-bg);
+      }
+      .gate[hidden] { display: none; }
+      .gate-bg {
+        position: absolute;
+        inset: 0;
+        background: url('/assets/home-night.png') center / cover no-repeat;
+      }
+      :root[data-theme="light"] .gate-bg {
+        background-image: url('/assets/home-day.png');
+      }
+      .gate-shade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(4, 8, 10, .42), rgba(4, 8, 10, .74));
+      }
+      :root[data-theme="light"] .gate-shade {
+        background: linear-gradient(180deg, rgba(223, 230, 239, .3), rgba(223, 230, 239, .66));
+      }
+      .gate-theme {
+        position: absolute;
+        z-index: 2;
+        top: clamp(18px, 3.1vh, 28px);
+        right: clamp(18px, 1.95vw, 28px);
+      }
+      /* its own scroller, so a phone keyboard shrinks the box instead of
+         covering the submit button */
+      .gate-scroll {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 84px clamp(18px, 4vw, 28px) clamp(24px, 6vh, 40px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      .gate-card {
+        width: min(420px, 100%);
+        padding: 26px 24px 22px;
+      }
+      .gate-eyebrow {
+        font-size: 11px;
+        letter-spacing: .17em;
+        text-transform: uppercase;
+        color: var(--card-dim);
+      }
+      .gate-title {
+        margin: 8px 0 0;
+        font-family: Aalto, 'Arial Narrow', sans-serif;
+        font-size: clamp(28px, 7vw, 38px);
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: .01em;
+        text-transform: uppercase;
+        color: var(--card-ink);
+      }
+      .gate-title .dot { color: var(--accent); }
+      .gate-sub {
+        margin: 12px 0 0;
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: var(--card-dim);
+      }
+      .gate-alert {
+        margin-top: 16px;
+        padding: 10px 12px;
+        border: 1px solid rgba(229, 72, 77, .5);
+        border-radius: 3px;
+        background: rgba(229, 72, 77, .12);
+        color: var(--card-ink);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+      .gate-form { margin-top: 18px; }
+      .gate-field { display: block; margin-bottom: 14px; }
+      .gate-label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 10.5px;
+        letter-spacing: .17em;
+        text-transform: uppercase;
+        color: var(--card-dim);
+      }
+      .gate-field input {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid var(--seg-border);
+        border-radius: 3px;
+        background: var(--seg-bg);
+        color: var(--card-ink);
+        font-family: inherit;
+        font-size: 16px; /* 16px stops iOS zooming the page on focus */
+      }
+      .gate-field input::placeholder { color: var(--card-dim); }
+      .gate-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .gate-field.has-error input { border-color: #E5484D; }
+      .gate-error {
+        display: block;
+        margin-top: 6px;
+        font-size: 12px;
+        color: #E5484D;
+      }
+      .gate-hint {
+        margin: -6px 0 14px;
+        font-size: 12px;
+        color: var(--card-dim);
+      }
+      .gate-form .btn-accent { margin-top: 4px; }
+      .gate-cta {
+        display: block;
+        margin-top: 20px;
+        text-align: center;
+        text-decoration: none;
+      }
+      .gate-reload { margin-top: 12px; width: 100%; }
+      .gate-switch {
+        margin-top: 16px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--accent);
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      .gate-switch[disabled] { opacity: .5; }
+      /* the custom cursor is parked until the intro finishes, so the gate hands
+         the pointer back to the browser */
+      body.is-gated, body.is-gated a { cursor: auto !important; }
+      body.is-gated button { cursor: pointer !important; }
+      body.is-gated input { cursor: text !important; }
+      body.is-gated button[disabled] { cursor: default !important; }
+
+      /* TRAIN: the alternatives WRECK offers for an exercise */
+      .swap-list {
+        margin-top: 12px;
+        padding: 12px;
+        border: 1px solid var(--seg-border);
+        border-radius: 3px;
+        background: var(--seg-bg);
+      }
+      .swap-head {
+        margin-bottom: 8px;
+        font-size: 10.5px;
+        letter-spacing: .17em;
+        text-transform: uppercase;
+        color: var(--card-dim);
+      }
+      .swap-opt {
+        display: flex;
+        width: 100%;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 6px;
+        padding: 9px 11px;
+        border: 1px solid var(--card-border);
+        border-radius: 3px;
+        background: none;
+        color: var(--card-ink);
+        font-family: inherit;
+        font-size: 13.5px;
+        text-align: left;
+        cursor: pointer;
+      }
+      .swap-opt:hover { border-color: var(--accent); color: var(--accent); }
+      .swap-diff { font-size: 11px; color: var(--card-dim); }
+      .swap-note { font-size: 13px; color: var(--card-dim); }
+      .swap-cancel {
+        margin-top: 4px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--card-dim);
+        font-family: inherit;
+        font-size: 11.5px;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      .ex-note {
+        margin-top: 10px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--card-dim);
+      }
+      .tab.is-done { border-style: dashed; }
+
+      /* EAT: "How derived" now lists WRECK's own basis lines */
+      .derived-list {
+        margin: 0;
+        padding-left: 18px;
+      }
+      .derived-list li { margin-bottom: 6px; }
+
       @media (max-width: 900px) {
         .nav { display: none; }
         .portal-wrap { width: min(180px, 26vw); }
@@ -1938,6 +2156,7 @@
       <section class="section-panel chrome" id="eat-panel" data-section="earth" aria-label="Eat"></section>
       <section class="section-panel chrome" id="progress-panel" data-section="mars" aria-label="Progress"></section>
       <section class="section-panel chrome" id="coach-panel" data-section="progress" aria-label="Coach"></section>
+      <section class="section-panel chrome" id="settings-panel" data-section="settings" aria-label="Settings"></section>
 
       <canvas id="portal-canvas" class="portal-canvas" aria-hidden="true"></canvas>
       <section class="portal-wrap chrome" aria-label="Next destination">
@@ -1961,6 +2180,23 @@
         <span class="cursor-orbit"></span><span class="cursor-dot"></span><span class="cursor-label">Enter</span>
       </div>
     </main>
+
+    <!-- The gate: sign-in, and the "finish setting up" card. It sits above the
+         experience, so it carries its own copy of the theme toggle. -->
+    <div class="gate" id="gate" hidden>
+      <div class="gate-bg" aria-hidden="true"></div>
+      <div class="gate-shade" aria-hidden="true"></div>
+      <button class="theme-toggle gate-theme" id="gate-theme" type="button" role="switch" aria-label="Dark mode" data-cursor="Toggle">
+        <span class="theme-knob" aria-hidden="true"></span>
+        <span class="theme-icons" aria-hidden="true">
+          <svg class="theme-icon theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.4M12 19.2v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.4 12h2.4M19.2 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></svg>
+          <svg class="theme-icon theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.3A8.6 8.6 0 0 1 9.7 3.5a8.6 8.6 0 1 0 10.8 10.8z"/></svg>
+        </span>
+      </button>
+      <div class="gate-scroll">
+        <div class="card gate-card" id="gate-card"></div>
+      </div>
+    </div>
 
     <script>
       (function() {
@@ -2151,7 +2387,8 @@
             // Coach only uses its side panel on narrow viewports; on a wide one the
             // monitor is the panel, and an .is-active here would trip the :has()
             // rules that hide the left rail.
-            const on = p.dataset.section === current &&
+            const on = (p.dataset.section === current ||
+                (p.id === 'settings-panel' && current === 'signout')) &&
               !(p.id === 'coach-panel' && coachOnScreen());
             p.classList.toggle('is-active', on);
           });
@@ -2570,12 +2807,16 @@
 
         }
 
-        const themeToggle = document.getElementById('theme-toggle');
+        // Two toggles share one setting: the header's, and the one on the
+        // sign-in screen, which sits above the header.
+        const themeToggles = [].slice.call(document.querySelectorAll('.theme-toggle'));
 
-        function setTheme(next) {
+        function setTheme(next, origin) {
           function commit() {
             document.documentElement.dataset.theme = next;
-            themeToggle.setAttribute('aria-checked', next === 'dark' ? 'true' : 'false');
+            themeToggles.forEach(function (t) {
+              t.setAttribute('aria-checked', next === 'dark' ? 'true' : 'false');
+            });
             try { localStorage.setItem('pj-theme', next); } catch (e) {}
             // the preview window holds a themed still, and .src is a getter
             syncPortalPreview();
@@ -2593,7 +2834,7 @@
             return;
           }
 
-          const r = themeToggle.getBoundingClientRect();
+          const r = (origin || themeToggles[0]).getBoundingClientRect();
           const x = r.left + r.width / 2;
           const y = r.top + r.height / 2;
           const end = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
@@ -2612,115 +2853,556 @@
           }).catch(function() {});
         }
 
-        themeToggle.setAttribute('aria-checked', document.documentElement.dataset.theme === 'dark' ? 'true' : 'false');
-        themeToggle.addEventListener('click', function() {
-          setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+        themeToggles.forEach(function (t) {
+          t.setAttribute('aria-checked', document.documentElement.dataset.theme === 'dark' ? 'true' : 'false');
+          t.addEventListener('click', function () {
+            setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', t);
+          });
         });
 
-        /* ---- HOME PANEL ---- */
-        // Everything the panel renders lives here; swap these for real data later.
-        const homeData = {
-          focusLabel: 'GENERAL FITNESS',
-          name: 'S YESHWANTH',
-          session: {
-            label: 'Your session today', title: 'Full body A', scope: 'Whole body',
-            duration: 'about 38 minutes', cta: 'Start session', target: 'venus'
-          },
-          focus: { label: 'Training focus', value: 'Balanced \u2014 general fitness', note: '4 days a week' },
-          calories: { label: 'Calories today', value: 0, goal: 2363, unit: 'kcal' },
-          week: { label: 'This week', value: 0, goal: 4, note: 'of 4 sessions', cta: 'See progress', target: 'mars' },
-          checkin: {
-            label: 'Daily check-in', blurb: 'Ten seconds. It shapes today\u2019s load.',
-            max: 5, initial: 3, cta: 'Log check-in',
-            fields: [
-              { key: 'energy', label: 'Energy' },
-              { key: 'sleep', label: 'Sleep quality' },
-              { key: 'soreness', label: 'Soreness' },
-              { key: 'stress', label: 'Stress' }
-            ]
-          }
-        };
-
-        const panelEl = document.getElementById('home-panel');
-        const checkin = homeData.checkin;
-        const checkinState = {};
-
-        (function seedCheckin() {
-          let saved = null;
-          try { saved = JSON.parse(localStorage.getItem('pj-checkin') || 'null'); } catch (e) {}
-          checkin.fields.forEach(function (fld) {
-            const v = saved && saved[fld.key];
-            checkinState[fld.key] = (typeof v === 'number' && v >= 1 && v <= checkin.max) ? v : checkin.initial;
-          });
-        })();
-
+        /* ---- SHARED HELPERS ---- */
+        // Every string that comes back from WRECK is escaped before it reaches
+        // innerHTML; the panels below interpolate server text everywhere.
+        function esc(t) {
+          return String(t === null || t === undefined ? '' : t)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+        function num(v) { return typeof v === 'number' && isFinite(v) ? v : 0; }
+        function round1(v) { return Math.round(num(v) * 10) / 10; }
+        function cap(s) { return s ? String(s).charAt(0).toUpperCase() + String(s).slice(1) : ''; }
         function pct(value, goal) {
           return goal > 0 ? Math.max(0, Math.min(100, Math.round(value / goal * 100))) : 0;
         }
 
+        /* ---- TOAST ---- */
+        const toastEl = document.getElementById('toast');
+        let toastTimer = 0;
+        function toast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add('is-on');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toastEl.classList.remove('is-on'); }, 2400);
+        }
+
+        /* ---- API CLIENT ---- */
+        // One origin, always: vercel.json rewrites /api/* in production and the
+        // Vite dev proxy does the same locally, so WRECK's httpOnly session
+        // cookie rides along and no backend URL or key lives in this file.
+        //
+        // Errors come back as { kind, status, error, fields }:
+        //   'auth'    401 -- the sign-in screen is already going up
+        //   'network' no answer, or a 5xx -- the toast has already fired
+        //   'request' a 4xx WRECK explained; the caller decides what to show
+        const NET_MESSAGE = 'Couldn\u2019t reach WRECK. Try again.';
+
+        async function request(method, path, body) {
+          const init = { method: method, credentials: 'same-origin', headers: {} };
+          if (body !== undefined) {
+            // anything but JSON comes back 415
+            init.headers['content-type'] = 'application/json';
+            init.body = JSON.stringify(body);
+          }
+          let res;
+          try {
+            res = await fetch(path, init);
+          } catch (e) {
+            toast(NET_MESSAGE);
+            throw { kind: 'network', status: 0, error: NET_MESSAGE };
+          }
+          let payload = null;
+          try { payload = await res.json(); } catch (e) {}
+
+          if (res.status === 401) {
+            handleUnauthorized();
+            throw { kind: 'auth', status: 401, error: 'Please sign in.' };
+          }
+          if (res.status >= 500 || (!res.ok && !payload)) {
+            toast(NET_MESSAGE);
+            throw { kind: 'network', status: res.status, error: NET_MESSAGE };
+          }
+          if (!res.ok || (payload && payload.ok === false)) {
+            throw {
+              kind: 'request',
+              status: res.status,
+              error: (payload && payload.error) || 'That did not work.',
+              fields: (payload && payload.fields) || null
+            };
+          }
+          return payload || {};
+        }
+
+        const api = {
+          get: function (path) { return request('GET', path); },
+          post: function (path, body) { return request('POST', path, body || {}); },
+          del: function (path) { return request('DELETE', path); }
+        };
+
+        /* ---- SNAPSHOT ---- */
+        // GET /api/ui/snapshot is the single source of truth. Nothing below
+        // computes a macro, a total or a session count the server already
+        // knows; every successful write refetches it and re-renders.
+        let snap = null;
+
+        function workouts() {
+          return (snap && snap.program && Array.isArray(snap.program.workouts)) ? snap.program.workouts : [];
+        }
+        function workoutById(id) {
+          const list = workouts();
+          for (let i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+          return null;
+        }
+        function nextWorkout() {
+          return workoutById(snap && snap.nextWorkoutId) || workouts()[0] || null;
+        }
+        function targets() {
+          return (snap && snap.targets) || { calories: 0, proteinG: 0, carbsG: 0, fatG: 0, direction: '', basis: [] };
+        }
+        function foodCatalog() {
+          return (snap && snap.food && Array.isArray(snap.food.catalog)) ? snap.food.catalog : [];
+        }
+        function foodToday() {
+          const f = snap && snap.food && snap.food.today;
+          return {
+            totals: (f && f.totals) || { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 },
+            entries: (f && Array.isArray(f.entries)) ? f.entries : []
+          };
+        }
+        function foodById(id) {
+          const list = foodCatalog();
+          for (let i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+          return null;
+        }
+        // mode.lexicon renames the user-facing words per mode (session / run,
+        // plan / block), so no copy below hardcodes them.
+        function lexicon(key, fallback) {
+          const lex = snap && snap.mode && snap.mode.lexicon;
+          const v = lex && lex[key];
+          return (typeof v === 'string' && v.trim()) ? v.trim() : fallback;
+        }
+        function sessionWord() { return lexicon('session', 'session'); }
+        function modeLabel() {
+          const l = snap && snap.mode && snap.mode.label;
+          return (typeof l === 'string' && l.trim()) ? l.trim() : '';
+        }
+        // The server's "today", never the browser's: a device an hour the other
+        // side of midnight must still agree with the day WRECK is logging into.
+        function today() { return (snap && snap.today) ? String(snap.today) : ''; }
+        function recentDates(days) {
+          const out = [];
+          const parts = today().split('-');
+          if (parts.length !== 3) return out;
+          const base = Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+          if (!isFinite(base)) return out;
+          for (let i = 0; i < days; i++) out.push(new Date(base - i * 86400000).toISOString().slice(0, 10));
+          return out;
+        }
+
+        /* ---- PLANET LABELS FROM mode.nav ---- */
+        // A planet takes its label from the matching nav entry (Train / Today /
+        // Run, Eat / Fuel). Matching is by href first, then by key; a planet
+        // with no entry of its own keeps the label the design shipped with.
+        const NAV_HREFS = {
+          mercury: ['/app'],
+          venus: ['/app/training', '/app/train', '/app/run', '/app/running', '/app/workouts', '/app/today'],
+          earth: ['/app/nutrition', '/app/eat', '/app/fuel', '/app/food'],
+          mars: ['/app/progress'],
+          progress: ['/app/coach']
+        };
+        const NAV_KEYS = {
+          mercury: ['home', 'dashboard'],
+          venus: ['train', 'training', 'run', 'running', 'workout', 'workouts', 'today', 'session', 'sessions'],
+          earth: ['eat', 'fuel', 'food', 'nutrition'],
+          mars: ['progress', 'trends'],
+          progress: ['coach']
+        };
+        const SHIPPED_LABELS = {};
+        order.forEach(function (key) { SHIPPED_LABELS[key] = states[key].label; });
+
+        function applyNavLabels() {
+          const nav = (snap && snap.mode && Array.isArray(snap.mode.nav)) ? snap.mode.nav : [];
+          order.forEach(function (planet) {
+            states[planet].label = SHIPPED_LABELS[planet];
+            if (!NAV_HREFS[planet]) return;
+            let hit = null;
+            for (let i = 0; i < nav.length && !hit; i++) {
+              const href = String((nav[i] && nav[i].href) || '').replace(/\/+$/, '').toLowerCase();
+              if (href && NAV_HREFS[planet].indexOf(href) > -1) hit = nav[i];
+            }
+            for (let i = 0; i < nav.length && !hit; i++) {
+              const key = String((nav[i] && nav[i].key) || '').toLowerCase();
+              if (key && NAV_KEYS[planet].indexOf(key) > -1) hit = nav[i];
+            }
+            if (hit && typeof hit.label === 'string' && hit.label.trim()) states[planet].label = hit.label.trim();
+          });
+        }
+
+        // Planet labels can be renamed by mode.nav, so copy that names a
+        // section reads the live label rather than a word of its own.
+        function stateLabel(planet) {
+          return (states[planet] && states[planet].label) || '';
+        }
+
+        /* ---- LOCAL STORAGE ---- */
+        // Only two things are kept on the device: the theme, and an in-progress
+        // set draft for today. Everything else now lives on the server, so the
+        // old pj-train-*, pj-eat-*, pj-checkin, pj-coach-* and pj-weight keys
+        // are deleted once, on the first load after this change.
+        function clearLegacyStorage() {
+          try {
+            const kill = [];
+            for (let i = 0; i < localStorage.length; i++) {
+              const k = localStorage.key(i);
+              if (!k || k.indexOf('pj-') !== 0) continue;
+              if (k === 'pj-theme' || k.indexOf('pj-draft-') === 0) continue;
+              kill.push(k);
+            }
+            kill.forEach(function (k) { localStorage.removeItem(k); });
+          } catch (e) {}
+        }
+        function pruneDrafts() {
+          const keep = 'pj-draft-' + today() + '-';
+          try {
+            const kill = [];
+            for (let i = 0; i < localStorage.length; i++) {
+              const k = localStorage.key(i);
+              if (k && k.indexOf('pj-draft-') === 0 && k.indexOf(keep) !== 0) kill.push(k);
+            }
+            kill.forEach(function (k) { localStorage.removeItem(k); });
+          } catch (e) {}
+        }
+
+        /* ---- CARD TILT REGISTRY ---- */
+        // Panels are rebuilt (tab switch, exercise swap, every refetch), so the
+        // tilt list is rescanned rather than captured once.
+        let panelCards = [];
+        function refreshCards() {
+          panelCards = [].slice.call(document.querySelectorAll('.section-panel .card')).map(function (el) {
+            return { el: el, rx: 0, ry: 0, rect: null, lit: false };
+          });
+        }
+        function dropCardRects() { panelCards.forEach(function (c) { c.rect = null; }); }
+        document.querySelectorAll('.section-panel').forEach(function (p) {
+          p.addEventListener('scroll', dropCardRects, { passive: true });
+        });
+        window.addEventListener('resize', dropCardRects);
+
+        /* ---- BUSY BUTTONS ---- */
+        // A write disables the button that started it, so a double tap cannot
+        // double-log. The panel is rebuilt from the refetched snapshot after a
+        // success, which replaces the button outright.
+        function busyOn(btn) {
+          if (!btn || btn.dataset.busy === '1') return false;
+          btn.dataset.busy = '1';
+          btn.dataset.idle = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = 'One moment\u2026';
+          return true;
+        }
+        function busyOff(btn) {
+          if (!btn) return;
+          btn.dataset.busy = '';
+          btn.disabled = false;
+          if (btn.dataset.idle) btn.textContent = btn.dataset.idle;
+        }
+        // A 4xx is WRECK telling us something useful; a network error already
+        // toasted, and a 401 has put the sign-in screen up.
+        function reportWrite(err) {
+          if (err && err.kind === 'request' && err.error) toast(err.error);
+        }
+        /* ---- GATE: sign in, or finish setting up ---- */
+        // The one absolute URL in this file. WRECK's onboarding is a page on the
+        // backend, not an API call, so it cannot be a relative link from here;
+        // every /api/* request stays same-origin.
+        const ONBOARDING_URL = 'https://wreck-alpha.vercel.app/app/onboarding';
+
+        const gateEl = document.getElementById('gate');
+        const gateCardEl = document.getElementById('gate-card');
+
+        const auth = {
+          mode: 'signin',
+          busy: false,
+          error: '',
+          fields: null,
+          values: { email: '', password: '', displayName: '' }
+        };
+        let gateMode = null;
+
+        function gateFieldHtml(name, label, type, autocomplete, extra) {
+          const err = auth.fields && auth.fields[name];
+          return '<label class="gate-field' + (err ? ' has-error' : '') + '">' +
+              '<span class="gate-label">' + esc(label) + '</span>' +
+              '<input id="gate-' + name + '" name="' + name + '" type="' + type +
+                '" autocomplete="' + autocomplete + '" value="' + esc(auth.values[name] || '') + '"' +
+                (auth.busy ? ' disabled' : '') + (extra || '') + ' />' +
+              (err ? '<span class="gate-error">' + esc(err) + '</span>' : '') +
+            '</label>';
+        }
+
+        function authHtml() {
+          const reg = auth.mode === 'register';
+          return '' +
+            '<div class="gate-eyebrow">WRECK</div>' +
+            '<h2 class="gate-title">' + (reg ? 'Create account' : 'Sign in') + '<span class="dot">.</span></h2>' +
+            '<p class="gate-sub">' + (reg
+              ? 'One account carries your plan, your logs and your history.'
+              : 'Pick up where you left off.') + '</p>' +
+            (auth.error ? '<div class="gate-alert" role="alert">' + esc(auth.error) + '</div>' : '') +
+            '<form class="gate-form" id="gate-form" novalidate>' +
+              (reg ? gateFieldHtml('displayName', 'Name', 'text', 'name', ' autocapitalize="words"') : '') +
+              gateFieldHtml('email', 'Email', 'email', 'email',
+                ' inputmode="email" autocapitalize="off" spellcheck="false"') +
+              gateFieldHtml('password', 'Password', 'password', reg ? 'new-password' : 'current-password', '') +
+              (reg ? '<div class="gate-hint">At least 8 characters.</div>' : '') +
+              '<button class="btn-accent is-full" type="submit" id="gate-submit" data-cursor="' +
+                (reg ? 'Create' : 'Sign in') + '"' + (auth.busy ? ' disabled' : '') + '>' +
+                (auth.busy ? 'One moment\u2026' : (reg ? 'Create account' : 'Sign in')) + '</button>' +
+            '</form>' +
+            '<button class="gate-switch" type="button" id="gate-switch" data-cursor="Switch"' +
+              (auth.busy ? ' disabled' : '') + '>' +
+              (reg ? 'I already have an account' : 'Create account') + '</button>';
+        }
+
+        function onboardingHtml() {
+          return '' +
+            '<div class="gate-eyebrow">Almost there</div>' +
+            '<h2 class="gate-title">Finish setting up your ' + esc(lexicon('plan', 'plan')) +
+              '<span class="dot">.</span></h2>' +
+            '<p class="gate-sub">WRECK needs a few answers before it can build anything. ' +
+              'Setup opens in a new tab \u2014 sign in there with the same account, then come back.</p>' +
+            '<a class="btn-accent is-full gate-cta" href="' + ONBOARDING_URL +
+              '" target="_blank" rel="noopener noreferrer" data-cursor="Open">Open setup \u2192</a>' +
+            '<button class="btn-outline gate-reload" type="button" id="gate-reload" data-cursor="Reload">' +
+              'I\u2019ve finished, reload</button>';
+        }
+
+        function renderGate() {
+          gateCardEl.innerHTML = gateMode === 'onboarding' ? onboardingHtml() : authHtml();
+        }
+
+        function showGate(mode) {
+          gateMode = mode;
+          gateEl.hidden = false;
+          document.body.classList.add('is-gated');
+          renderGate();
+        }
+        function hideGate() {
+          gateMode = null;
+          gateEl.hidden = true;
+          gateCardEl.innerHTML = '';
+          document.body.classList.remove('is-gated');
+        }
+
+        // Any 401, from any request, lands here: the session is gone, so the
+        // sign-in screen goes up and whatever was on screen stops mattering.
+        function handleUnauthorized() {
+          snap = null;
+          if (gateMode === 'signin') return;
+          auth.mode = 'signin';
+          auth.busy = false;
+          auth.error = '';
+          auth.fields = null;
+          auth.values.password = '';
+          showGate('signin');
+        }
+
+        async function submitAuth() {
+          if (auth.busy) return;
+          const reg = auth.mode === 'register';
+          const email = String(auth.values.email || '').trim();
+          const password = String(auth.values.password || '');
+          const displayName = String(auth.values.displayName || '').trim();
+
+          auth.busy = true;
+          auth.error = '';
+          auth.fields = null;
+          renderGate();
+
+          try {
+            const body = { email: email, password: password };
+            if (reg) body.displayName = displayName;
+            await api.post(reg ? '/api/ui/auth/register' : '/api/ui/auth/login', body);
+            auth.busy = false;
+            auth.values.password = '';
+            const me = await api.get('/api/ui/me');
+            await enter(me.data);
+          } catch (err) {
+            auth.busy = false;
+            if (err && err.kind === 'auth') return;   // the gate reset itself
+            auth.error = (err && err.error) || 'That did not work.';
+            auth.fields = (err && err.fields) || null;
+            renderGate();
+            const bad = gateCardEl.querySelector('.gate-field.has-error input') ||
+              gateCardEl.querySelector('input');
+            if (bad) bad.focus();
+          }
+        }
+
+        async function recheckOnboarding(btn) {
+          if (!busyOn(btn)) return;
+          try {
+            const me = await api.get('/api/ui/me');
+            if (!me.data || !me.data.onboarded) {
+              toast('Setup is not finished yet.');
+              busyOff(btn);
+              return;
+            }
+            await enter(me.data);
+          } catch (err) {
+            busyOff(btn);
+          }
+        }
+
+        gateEl.addEventListener('input', function (e) {
+          const el = e.target;
+          if (!el.name || !(el.name in auth.values)) return;
+          auth.values[el.name] = el.value;
+          if (auth.fields && auth.fields[el.name]) {
+            delete auth.fields[el.name];
+            const wrap = el.closest('.gate-field');
+            if (wrap) {
+              wrap.classList.remove('has-error');
+              const msg = wrap.querySelector('.gate-error');
+              if (msg) msg.remove();
+            }
+          }
+        });
+
+        gateEl.addEventListener('click', function (e) {
+          if (e.target.closest('#gate-switch')) {
+            auth.mode = auth.mode === 'register' ? 'signin' : 'register';
+            auth.error = '';
+            auth.fields = null;
+            renderGate();
+            const first = gateCardEl.querySelector('input');
+            if (first) first.focus();
+            return;
+          }
+          const reload = e.target.closest('#gate-reload');
+          if (reload) recheckOnboarding(reload);
+        });
+
+        gateEl.addEventListener('submit', function (e) {
+          if (!e.target.closest('#gate-form')) return;
+          e.preventDefault();
+          submitAuth();
+        });
+        /* ---- HOME PANEL ---- */
+        const panelEl = document.getElementById('home-panel');
+        const CHECKIN_MAX = 5;
+        const CHECKIN_DEFAULT = 3;
+        const CHECKIN_FIELDS = [
+          { key: 'energy', label: 'Energy' },
+          { key: 'sleep', label: 'Sleep quality' },
+          { key: 'soreness', label: 'Soreness' },
+          { key: 'stress', label: 'Stress' }
+        ];
+        const checkinState = {};
+
+        // The sliders start on today's check-in if WRECK already has one.
+        function syncCheckinState() {
+          const saved = snap && snap.checkIn;
+          CHECKIN_FIELDS.forEach(function (fld) {
+            const v = saved ? saved[fld.key] : null;
+            checkinState[fld.key] = (typeof v === 'number' && v >= 1 && v <= CHECKIN_MAX)
+              ? Math.round(v) : CHECKIN_DEFAULT;
+          });
+        }
+
         function buildPanel() {
+          if (!snap) { panelEl.innerHTML = ''; return; }
+
           const hour = new Date().getHours();
           const part = hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening';
-          const se = homeData.session, fo = homeData.focus, ca = homeData.calories, wk = homeData.week;
+          const user = snap.user || {};
+          const prog = snap.program || null;
+          const w = nextWorkout();
+          const tg = targets();
+          const kcal = Math.round(num(foodToday().totals.kcal));
+          const week = snap.week || { sessions: 0, target: 0 };
+          const sessionLex = sessionWord();
+          const logged = !!(snap.checkIn);
 
           let segs = '';
-          checkin.fields.forEach(function (fld) {
+          CHECKIN_FIELDS.forEach(function (fld) {
             let cells = '';
-            for (let i = 1; i <= checkin.max; i++) {
-              cells += '<span class="seg' + (i <= checkinState[fld.key] ? ' is-on' : '') + '" data-value="' + i + '"></span>';
+            for (let i = 1; i <= CHECKIN_MAX; i++) {
+              cells += '<span class="seg' + (i <= checkinState[fld.key] ? ' is-on' : '') +
+                '" data-value="' + i + '"></span>';
             }
             segs += '<div class="seg-row"><div class="seg-top"><span>' + fld.label + '</span>' +
-              '<span class="seg-read" data-read="' + fld.key + '">' + checkinState[fld.key] + ' / ' + checkin.max + '</span></div>' +
+              '<span class="seg-read" data-read="' + fld.key + '">' + checkinState[fld.key] + ' / ' + CHECKIN_MAX + '</span></div>' +
               '<div class="segs" role="slider" tabindex="0" data-field="' + fld.key + '" aria-label="' + fld.label +
-              '" aria-valuemin="1" aria-valuemax="' + checkin.max + '" aria-valuenow="' + checkinState[fld.key] + '">' +
+              '" aria-valuemin="1" aria-valuemax="' + CHECKIN_MAX + '" aria-valuenow="' + checkinState[fld.key] + '">' +
               cells + '</div></div>';
           });
 
+          const sessionCard = w
+            ? '<article class="card is-wide">' +
+                '<svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8.5v7M7.5 5.5v13M16.5 5.5v13M20 8.5v7M7.5 12h9"/></svg>' +
+                '<div class="card-label">Your ' + esc(sessionLex) + ' today</div>' +
+                '<h3 class="card-big">' + esc(w.label) + '</h3>' +
+                '<div class="card-note">' + esc(w.focus || '') + '</div>' +
+                '<div class="card-sub">' + (num(w.estimatedMinutes)
+                  ? 'about ' + Math.round(num(w.estimatedMinutes)) + ' minutes'
+                  : esc(w.kind || '')) + '</div>' +
+                '<button class="btn-accent" type="button" data-travel="venus" data-cursor="Start">' +
+                  (w.doneToday ? 'Review ' + esc(sessionLex) : 'Start ' + esc(sessionLex)) + ' \u2192</button>' +
+              '</article>'
+            : '<article class="card is-wide">' +
+                '<div class="card-label">Your ' + esc(sessionLex) + ' today</div>' +
+                '<h3 class="card-big is-small">Nothing scheduled</h3>' +
+                '<div class="card-sub">Rebuild your ' + esc(lexicon('plan', 'plan')) + ' on Train to get a session back.</div>' +
+              '</article>';
+
           panelEl.innerHTML =
             '<div class="panel-head">' +
-              '<div class="panel-eyebrow">Good ' + part + ' \u00b7 ' + homeData.focusLabel + '</div>' +
-              '<h2 class="panel-name">' + homeData.name + '<span class="dot">.</span></h2>' +
+              '<div class="panel-eyebrow">Good ' + part +
+                (modeLabel() ? ' \u00b7 ' + esc(modeLabel()) : '') + '</div>' +
+              '<h2 class="panel-name">' + esc(user.name || '') + '<span class="dot">.</span></h2>' +
             '</div>' +
             '<div class="panel-grid">' +
 
-              '<article class="card is-wide">' +
-                '<svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8.5v7M7.5 5.5v13M16.5 5.5v13M20 8.5v7M7.5 12h9"/></svg>' +
-                '<div class="card-label">' + se.label + '</div>' +
-                '<h3 class="card-big">' + se.title + '</h3>' +
-                '<div class="card-note">' + se.scope + '</div>' +
-                '<div class="card-sub">' + se.duration + '</div>' +
-                '<button class="btn-accent" type="button" data-travel="' + se.target + '" data-cursor="Start">' + se.cta + ' \u2192</button>' +
+              sessionCard +
+
+              '<article class="card">' +
+                '<div class="card-label">Training focus</div>' +
+                '<h3 class="card-big is-small">' + esc(prog ? prog.title : 'No program yet') + '</h3>' +
+                '<div class="card-note">' + (prog && num(prog.daysPerWeek)
+                  ? num(prog.daysPerWeek) + ' days a week' : '') + '</div>' +
               '</article>' +
 
               '<article class="card">' +
-                '<div class="card-label">' + fo.label + '</div>' +
-                '<h3 class="card-big is-small">' + fo.value + '</h3>' +
-                '<div class="card-note">' + fo.note + '</div>' +
+                '<div class="card-label">Calories today</div>' +
+                '<div class="stat-row"><span class="stat-num" data-count="' + kcal + '">0</span>' +
+                '<span class="stat-of">/ ' + num(tg.calories).toLocaleString() + ' kcal</span></div>' +
+                '<div class="bar"><i data-fill="' + pct(kcal, num(tg.calories)) + '"></i></div>' +
               '</article>' +
 
               '<article class="card">' +
-                '<div class="card-label">' + ca.label + '</div>' +
-                '<div class="stat-row"><span class="stat-num" data-count="' + ca.value + '">0</span>' +
-                '<span class="stat-of">/ ' + ca.goal.toLocaleString() + ' ' + ca.unit + '</span></div>' +
-                '<div class="bar"><i data-fill="' + pct(ca.value, ca.goal) + '"></i></div>' +
+                '<div class="card-label">This week</div>' +
+                '<div class="stat-row"><span class="stat-num" data-count="' + num(week.sessions) + '">0</span>' +
+                '<span class="stat-of">of ' + num(week.target) + ' ' + esc(sessionLex) +
+                  (num(week.target) === 1 ? '' : 's') + '</span></div>' +
+                '<div class="bar is-green"><i data-fill="' + pct(num(week.sessions), num(week.target)) + '"></i></div>' +
+                '<div><button class="link-accent" type="button" data-travel="mars" data-cursor="Open">See progress \u2192</button></div>' +
               '</article>' +
 
               '<article class="card">' +
-                '<div class="card-label">' + wk.label + '</div>' +
-                '<div class="stat-row"><span class="stat-num" data-count="' + wk.value + '">0</span>' +
-                '<span class="stat-of">' + wk.note + '</span></div>' +
-                '<div class="bar is-green"><i data-fill="' + pct(wk.value, wk.goal) + '"></i></div>' +
-                '<div><button class="link-accent" type="button" data-travel="' + wk.target + '" data-cursor="Open">' + wk.cta + ' \u2192</button></div>' +
-              '</article>' +
-
-              '<article class="card">' +
-                '<div class="card-label">' + checkin.label + '</div>' +
-                '<div class="card-sub">' + checkin.blurb + '</div>' +
+                '<div class="card-label">Daily check-in</div>' +
+                '<div class="card-sub">Ten seconds. It shapes today\u2019s load.</div>' +
                 segs +
-                '<button class="btn-accent is-full" type="button" id="log-checkin" data-cursor="Log">' + checkin.cta + '</button>' +
+                '<button class="btn-accent is-full" type="button" id="log-checkin" data-cursor="Log">' +
+                  (logged ? 'Update check-in' : 'Log check-in') + '</button>' +
               '</article>' +
 
             '</div>';
+
+          refreshCards();
+          refreshMagnets();
         }
 
         function playPanelReveal() {
@@ -2740,14 +3422,15 @@
         }
 
         function setField(key, value) {
-          value = Math.max(1, Math.min(checkin.max, value));
+          value = Math.max(1, Math.min(CHECKIN_MAX, value));
           if (checkinState[key] === value) return;
           checkinState[key] = value;
           const group = panelEl.querySelector('.segs[data-field="' + key + '"]');
+          if (!group) return;
           group.setAttribute('aria-valuenow', value);
           const cells = group.querySelectorAll('.seg');
           for (let i = 0; i < cells.length; i++) cells[i].classList.toggle('is-on', i < value);
-          panelEl.querySelector('[data-read="' + key + '"]').textContent = value + ' / ' + checkin.max;
+          panelEl.querySelector('[data-read="' + key + '"]').textContent = value + ' / ' + CHECKIN_MAX;
         }
 
         function previewField(group, upto) {
@@ -2789,182 +3472,153 @@
           if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = at - 1;
           else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = at + 1;
           else if (e.key === 'Home') next = 1;
-          else if (e.key === 'End') next = checkin.max;
-          else if (e.key >= '1' && e.key <= String(checkin.max)) next = Number(e.key);
+          else if (e.key === 'End') next = CHECKIN_MAX;
+          else if (e.key >= '1' && e.key <= String(CHECKIN_MAX)) next = Number(e.key);
           else return;
           e.preventDefault();
           setField(key, next);
         });
 
+        async function logCheckIn(btn) {
+          if (!busyOn(btn)) return;
+          try {
+            await api.post('/api/ui/check-in', {
+              energy: checkinState.energy,
+              soreness: checkinState.soreness,
+              sleep: checkinState.sleep,
+              stress: checkinState.stress
+            });
+            await refreshSnapshot();
+            toast('Check-in logged');
+          } catch (err) {
+            reportWrite(err);
+            busyOff(btn);
+          }
+        }
+
         panelEl.addEventListener('click', function (e) {
           const jump = e.target.closest('[data-travel]');
           if (jump) { travel(jump.getAttribute('data-travel')); return; }
           const log = e.target.closest('#log-checkin');
-          if (!log || log.classList.contains('is-done')) return;
-          try { localStorage.setItem('pj-checkin', JSON.stringify(checkinState)); } catch (err) {}
-          log.textContent = 'Logged \u2713';
-          log.classList.add('is-done');
-          setTimeout(function () {
-            log.textContent = checkin.cta;
-            log.classList.remove('is-done');
-          }, 1800);
+          if (log) logCheckIn(log);
         });
-
-        // Panels are rebuilt (tab switch, exercise swap, week count), so the tilt
-        // list is rescanned rather than captured once.
-        let panelCards = [];
-        function refreshCards() {
-          panelCards = [].slice.call(document.querySelectorAll('.section-panel .card')).map(function (el) {
-            return { el: el, rx: 0, ry: 0, rect: null, lit: false };
-          });
-        }
-        function dropCardRects() { panelCards.forEach(function (c) { c.rect = null; }); }
-        document.querySelectorAll('.section-panel').forEach(function (p) {
-          p.addEventListener('scroll', dropCardRects, { passive: true });
-        });
-        window.addEventListener('resize', dropCardRects);
-
-        /* ---- TOAST ---- */
-        const toastEl = document.getElementById('toast');
-        let toastTimer = 0;
-        function toast(msg) {
-          toastEl.textContent = msg;
-          toastEl.classList.add('is-on');
-          clearTimeout(toastTimer);
-          toastTimer = setTimeout(function () { toastEl.classList.remove('is-on'); }, 2400);
-        }
-
         /* ---- TRAIN ---- */
-        // Everything the Train panel renders lives here.
-        const trainData = {
-          eyebrow: 'Your program',
-          title: 'Balanced \u2014 general fitness',
-          rebuild: 'Rebuild program',
-          chip: '4 days / week',
-          blurb: 'Pick today\u2019s session. A missed day is not a backlog \u2014 start the next one.',
-          scheme: '3 \u00d7 10-12 \u00b7 75s rest',
-          setsPerExercise: 3,
-          defaultReps: 12,
-          restSeconds: 75,
-          // the four tabs cycle two programs; each tab keeps its own progress
-          sessions: [
-            { label: 'Full Body A', plan: 'A' },
-            { label: 'Full Body B', plan: 'B' },
-            { label: 'Full Body A', plan: 'A' },
-            { label: 'Full Body B', plan: 'B' }
-          ],
-          plans: {
-            A: [
-              { name: 'Goblet Squat',
-                steps: ['Hold one dumbbell or kettlebell at your chest.', 'Squat down between your knees, elbows inside.', 'Stand back up, staying tall through the chest.'],
-                alt: { name: 'Box Squat', steps: ['Stand in front of a bench or box, weight at your chest.', 'Sit back until you touch the box lightly.', 'Drive through your heels to stand.'] } },
-              { name: 'Romanian Deadlift',
-                steps: ['Hold the weight in front of your thighs.', 'Push your hips back, lowering the weight down your legs.', 'Stand tall by squeezing your glutes.'],
-                alt: { name: 'Hip Thrust', steps: ['Sit with your upper back against a bench, weight on your hips.', 'Drive your hips up until your body is level.', 'Lower under control without touching down.'] } },
-              { name: 'Dumbbell Bench Press',
-                steps: ['Lie back holding a dumbbell in each hand.', 'Lower to chest level with control.', 'Press up until arms are straight.'],
-                alt: { name: 'Push-up', steps: ['Set your hands a little wider than your shoulders.', 'Lower your chest to just above the floor.', 'Press back up, keeping your body in one line.'] } },
-              { name: 'Dumbbell Row',
-                steps: ['Support one hand and knee on a bench.', 'Row the dumbbell to your hip.', 'Lower with control and repeat.'],
-                alt: { name: 'Chest-supported Row', steps: ['Lie chest-down on an inclined bench with a dumbbell in each hand.', 'Row both weights toward your hips.', 'Lower slowly until your arms are straight.'] } },
-              { name: 'Overhead Press',
-                steps: ['Hold the weight at shoulder height, elbows under.', 'Press overhead until your arms are straight.', 'Lower under control to the shoulders.'],
-                alt: { name: 'Landmine Press', steps: ['Hold the end of a bar at shoulder height.', 'Press it up and slightly forward.', 'Return to your shoulder under control.'] } }
-            ],
-            // TODO: confirm with me
-            B: [
-              { name: 'Reverse Lunge',
-                steps: ['Hold a dumbbell in each hand at your sides.', 'Step one foot back and lower your back knee.', 'Push through the front foot to stand.'],
-                alt: { name: 'Split Squat', steps: ['Stand in a staggered stance, weights at your sides.', 'Lower straight down until your back knee is low.', 'Drive up through the front leg.'] } },
-              { name: 'Glute Bridge',
-                steps: ['Lie on your back, knees bent, weight across your hips.', 'Press your hips up until your body is level.', 'Lower without letting your hips rest.'],
-                alt: { name: 'Hip Thrust', steps: ['Sit with your upper back against a bench, weight on your hips.', 'Drive your hips up until your body is level.', 'Lower under control without touching down.'] } },
-              { name: 'Incline Dumbbell Press',
-                steps: ['Set a bench to a low incline and lie back.', 'Lower the dumbbells to the top of your chest.', 'Press up until your arms are straight.'],
-                alt: { name: 'Incline Push-up', steps: ['Place your hands on a bench or step.', 'Lower your chest toward your hands.', 'Press back up in one line.'] } },
-              { name: 'One-arm Row',
-                steps: ['Support one hand and knee on a bench.', 'Pull the dumbbell up toward your hip.', 'Lower it all the way down and repeat.'],
-                alt: { name: 'Renegade Row', steps: ['Start in a push-up position holding two dumbbells.', 'Row one dumbbell to your hip, keeping your hips square.', 'Set it down and swap sides.'] } },
-              { name: 'Lateral Raise',
-                steps: ['Hold a light dumbbell in each hand at your sides.', 'Raise your arms out to shoulder height.', 'Lower them slowly back down.'],
-                alt: { name: 'Upright Row', steps: ['Hold the weights in front of your thighs.', 'Pull your elbows up toward your shoulders.', 'Lower under control.'] } }
-            ]
-          }
-        };
-
+        // Tabs are program.workouts; every exercise, set count, rep range and
+        // rest length comes from its blocks. The only thing kept on the device
+        // is the in-progress draft for today, so a reload mid-session does not
+        // lose the ticks.
         const trainPanelEl = document.getElementById('train-panel');
-        const TOTAL_SETS = trainData.sessions.length ? trainData.plans.A.length * trainData.setsPerExercise : 0;
+        const SUB_REASON = 'other';
 
-        function dayKey() {
-          const d = new Date();
-          return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-        }
-        function tabStoreKey(i) { return 'pj-train-' + dayKey() + '-' + i; }
+        let activeWorkoutId = null;
+        const drafts = {};          // workoutId -> { swap: [], sets: [[{reps,kg,done}]] }
+        const subsCache = {};       // exerciseId -> [{ id, name, difficulty }]
+        const subsOpen = {};        // exercise index -> 'loading' | true
+        const restEnds = {};        // exercise index -> timestamp the rest ends
+        let restTimer = 0;
 
-        // one bucket per tab; `swap` flags which exercises show their alternative
-        const trainTabs = trainData.sessions.map(function (sess, i) {
-          const plan = trainData.plans[sess.plan];
-          const blank = {
-            swap: plan.map(function () { return 0; }),
-            sets: plan.map(function () {
+        function draftKey(workoutId) { return 'pj-draft-' + today() + '-' + workoutId; }
+
+        function blankDraft(w) {
+          return {
+            swap: w.blocks.map(function () { return null; }),
+            sets: w.blocks.map(function (b) {
               const rows = [];
-              for (let k = 0; k < trainData.setsPerExercise; k++) {
-                rows.push({ reps: String(trainData.defaultReps), kg: '', done: false });
+              const n = Math.max(1, Math.round(num(b.sets)) || 1);
+              for (let k = 0; k < n; k++) {
+                rows.push({ reps: num(b.repsLow) ? String(Math.round(num(b.repsLow))) : '', kg: '', done: false });
               }
               return rows;
-            }),
-            done: false
+            })
           };
+        }
+
+        function loadDraft(w) {
+          const blank = blankDraft(w);
           let saved = null;
-          try { saved = JSON.parse(localStorage.getItem(tabStoreKey(i)) || 'null'); } catch (e) {}
-          if (saved && Array.isArray(saved.sets) && saved.sets.length === plan.length) {
-            blank.done = !!saved.done;
-            if (Array.isArray(saved.swap) && saved.swap.length === plan.length) blank.swap = saved.swap;
-            saved.sets.forEach(function (rows, ex) {
-              if (!Array.isArray(rows)) return;
-              rows.forEach(function (row, k) {
-                if (!row || !blank.sets[ex][k]) return;
-                blank.sets[ex][k] = {
-                  reps: typeof row.reps === 'string' ? row.reps : String(trainData.defaultReps),
-                  kg: typeof row.kg === 'string' ? row.kg : '',
-                  done: !!row.done
-                };
-              });
+          try { saved = JSON.parse(localStorage.getItem(draftKey(w.id)) || 'null'); } catch (e) {}
+          if (!saved || !Array.isArray(saved.sets) || saved.sets.length !== blank.sets.length) return blank;
+          saved.sets.forEach(function (rows, ex) {
+            if (!Array.isArray(rows)) return;
+            rows.forEach(function (row, k) {
+              if (!row || !blank.sets[ex] || !blank.sets[ex][k]) return;
+              blank.sets[ex][k] = {
+                reps: typeof row.reps === 'string' ? row.reps : blank.sets[ex][k].reps,
+                kg: typeof row.kg === 'string' ? row.kg : '',
+                done: !!row.done
+              };
+            });
+          });
+          if (Array.isArray(saved.swap) && saved.swap.length === blank.swap.length) {
+            blank.swap = saved.swap.map(function (s) {
+              return (s && typeof s.id === 'string' && typeof s.name === 'string')
+                ? { id: s.id, name: s.name } : null;
             });
           }
           return blank;
-        });
-
-        let activeTab = 0;
-        const restEnds = {};   // exercise index -> timestamp the 75s rest ends
-        let restTimer = 0;
-
-        function saveTab(i) {
-          try { localStorage.setItem(tabStoreKey(i), JSON.stringify(trainTabs[i])); } catch (e) {}
         }
-        function planOf(i) { return trainData.plans[trainData.sessions[i].plan]; }
-        function exerciseAt(tab, ex) {
-          const base = planOf(tab)[ex];
-          return trainTabs[tab].swap[ex] ? base.alt : base;
+
+        function saveDraft(workoutId) {
+          try { localStorage.setItem(draftKey(workoutId), JSON.stringify(drafts[workoutId])); } catch (e) {}
         }
-        function doneCount(tab) {
-          let c = 0;
-          trainTabs[tab].sets.forEach(function (rows) {
-            rows.forEach(function (r) { if (r.done) c++; });
+        function clearDraft(workoutId) {
+          delete drafts[workoutId];
+          try { localStorage.removeItem(draftKey(workoutId)); } catch (e) {}
+        }
+
+        // Drafts are rebuilt against the snapshot's program: a regenerate can
+        // change the blocks under a workout id, and a stale draft must not
+        // outlive it.
+        function syncDrafts() {
+          const list = workouts();
+          const live = {};
+          list.forEach(function (w) {
+            live[w.id] = true;
+            drafts[w.id] = loadDraft(w);
           });
-          return c;
+          Object.keys(drafts).forEach(function (id) { if (!live[id]) delete drafts[id]; });
+          if (!activeWorkoutId || !workoutById(activeWorkoutId)) {
+            const nw = nextWorkout();
+            activeWorkoutId = nw ? nw.id : null;
+          }
+        }
+
+        function activeWorkout() { return workoutById(activeWorkoutId); }
+        function totalSets(w) {
+          const d = drafts[w.id];
+          if (!d) return 0;
+          return d.sets.reduce(function (n, rows) { return n + rows.length; }, 0);
+        }
+        function doneCount(w) {
+          const d = drafts[w.id];
+          if (!d) return 0;
+          return d.sets.reduce(function (n, rows) {
+            return n + rows.filter(function (r) { return r.done; }).length;
+          }, 0);
+        }
+        function blockName(w, ex) {
+          const sub = drafts[w.id] && drafts[w.id].swap[ex];
+          return sub ? sub.name : w.blocks[ex].name;
+        }
+        function schemeText(b) {
+          const sets = Math.max(1, Math.round(num(b.sets)) || 1);
+          const lo = Math.round(num(b.repsLow));
+          const hi = Math.round(num(b.repsHigh));
+          const reps = lo && hi && hi !== lo ? lo + '-' + hi : String(lo || hi || '');
+          const rest = Math.round(num(b.restSeconds));
+          return sets + ' \u00d7 ' + reps + (rest ? ' \u00b7 ' + rest + 's rest' : '');
         }
 
         const TICK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg>';
 
-        function setRowsHtml(tab, ex) {
-          const rows = trainTabs[tab].sets[ex];
+        function setRowsHtml(w, ex) {
+          const rows = drafts[w.id].sets[ex];
           return rows.map(function (row, k) {
             return '<div class="set-row' + (row.done ? ' is-done' : '') + '" data-set="' + k + '">' +
               '<span class="set-label">Set ' + (k + 1) + '</span>' +
-              '<input class="in-reps" type="text" inputmode="numeric" value="' + row.reps + '" aria-label="Set ' + (k + 1) + ' reps" />' +
+              '<input class="in-reps" type="text" inputmode="numeric" value="' + esc(row.reps) + '" aria-label="Set ' + (k + 1) + ' reps" />' +
               '<span class="set-unit">reps</span>' +
-              '<input class="in-kg" type="text" inputmode="decimal" placeholder="kg" value="' + row.kg + '" aria-label="Set ' + (k + 1) + ' weight in kilograms" />' +
+              '<input class="in-kg" type="text" inputmode="decimal" placeholder="kg" value="' + esc(row.kg) + '" aria-label="Set ' + (k + 1) + ' weight in kilograms" />' +
               '<button class="set-check' + (row.done ? ' is-on' : '') + '" type="button" data-check="' + k +
               '" data-cursor="Check" aria-pressed="' + (row.done ? 'true' : 'false') +
               '" aria-label="Complete set ' + (k + 1) + '">' + TICK_SVG + '</button>' +
@@ -2972,52 +3626,110 @@
           }).join('');
         }
 
-        function exerciseInnerHtml(tab, ex) {
-          const item = exerciseAt(tab, ex);
+        function swapListHtml(w, ex) {
+          const b = w.blocks[ex];
+          const state = subsOpen[ex];
+          if (!state) return '';
+          if (state === 'loading') {
+            return '<div class="swap-list"><div class="swap-note">Finding alternatives\u2026</div></div>';
+          }
+          const list = subsCache[b.exerciseId] || [];
+          const options = list.length
+            ? list.map(function (opt, i) {
+                return '<button class="swap-opt" type="button" data-sub="' + ex + ':' + i + '" data-cursor="Pick">' +
+                  '<span class="swap-name">' + esc(opt.name) + '</span>' +
+                  (num(opt.difficulty) ? '<span class="swap-diff">difficulty ' + num(opt.difficulty) + '</span>' : '') +
+                  '</button>';
+              }).join('')
+            : '<div class="swap-note">No alternative for this one yet.</div>';
+          return '<div class="swap-list">' +
+              '<div class="swap-head">Instead of ' + esc(b.name) + '</div>' + options +
+              '<button class="swap-cancel" type="button" data-sub-close="' + ex + '">Keep ' + esc(b.name) + '</button>' +
+            '</div>';
+        }
+
+        function exerciseInnerHtml(w, ex) {
+          const b = w.blocks[ex];
+          const sub = drafts[w.id].swap[ex];
+          const note = b.note ? '<div class="ex-note">' + esc(b.note) + '</div>' : '';
+          const body = sub
+            ? '<div class="ex-note">Swapped in for ' + esc(b.name) + '. Same sets and reps.</div>'
+            : '<ol class="ex-steps">' + (Array.isArray(b.steps) ? b.steps : [])
+                .map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>';
           return '<div class="ex-head">' +
               '<div>' +
-                '<h3 class="ex-name">' + item.name + '</h3>' +
-                '<div class="ex-scheme">' + trainData.scheme + '</div>' +
+                '<h3 class="ex-name">' + esc(blockName(w, ex)) + '</h3>' +
+                '<div class="ex-scheme">' + esc(schemeText(b)) + '</div>' +
               '</div>' +
-              '<button class="btn-outline" type="button" data-swap="' + ex + '" data-cursor="Swap">\u21c4 Can\u2019t do this?</button>' +
+              (sub
+                ? '<button class="btn-outline" type="button" data-unswap="' + ex + '" data-cursor="Undo">\u21c4 Undo swap</button>'
+                : '<button class="btn-outline" type="button" data-swap="' + ex + '" data-cursor="Swap">\u21c4 Can\u2019t do this?</button>') +
             '</div>' +
             '<div class="panel-rule"></div>' +
-            '<ol class="ex-steps">' + item.steps.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>' +
-            '<div class="sets">' + setRowsHtml(tab, ex) + '</div>' +
+            note +
+            body +
+            swapListHtml(w, ex) +
+            '<div class="sets">' + setRowsHtml(w, ex) + '</div>' +
             '<div class="rest-slot"></div>';
         }
 
         function buildTrainPanel() {
-          const tab = activeTab;
-          const plan = planOf(tab);
+          if (!snap) { trainPanelEl.innerHTML = ''; return; }
+          const prog = snap.program;
+          const list = workouts();
+          const w = activeWorkout();
+          const sessionLex = sessionWord();
 
-          const tabs = trainData.sessions.map(function (sess, i) {
-            return '<button class="tab' + (i === tab ? ' is-active' : '') + '" type="button" data-tab="' + i +
-              '" aria-pressed="' + (i === tab ? 'true' : 'false') + '">' + sess.label + '</button>';
+          if (!prog || !w) {
+            trainPanelEl.innerHTML =
+              '<div class="panel-head train-head">' +
+                '<div>' +
+                  '<div class="panel-eyebrow">Your ' + esc(lexicon('plan', 'plan')) + '</div>' +
+                  '<h2 class="panel-title">Nothing to train yet</h2>' +
+                '</div>' +
+                '<button class="btn-outline" type="button" id="rebuild-program" data-cursor="Open" data-magnetic>Rebuild ' + esc(lexicon('plan', 'program')) + '</button>' +
+              '</div>' +
+              '<div class="panel-rule"></div>' +
+              '<article class="card empty-card">' +
+                '<div class="empty-title">WRECK has not built a ' + esc(lexicon('plan', 'plan')) + ' for you.</div>' +
+                '<div class="empty-sub">Rebuild it and your sessions will appear here.</div>' +
+              '</article>';
+            refreshCards();
+            refreshMagnets();
+            return;
+          }
+
+          const tabs = list.map(function (item, i) {
+            const on = item.id === activeWorkoutId;
+            return '<button class="tab' + (on ? ' is-active' : '') + (item.doneToday ? ' is-done' : '') +
+              '" type="button" data-tab="' + esc(item.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+              esc(item.label) + (list.filter(function (o) { return o.label === item.label; }).length > 1
+                ? ' ' + (i + 1) : '') + '</button>';
           }).join('');
 
-          const cards = plan.map(function (_, ex) {
-            return '<article class="card ex" data-ex="' + ex + '">' + exerciseInnerHtml(tab, ex) + '</article>';
+          const cards = w.blocks.map(function (_, ex) {
+            return '<article class="card ex" data-ex="' + ex + '">' + exerciseInnerHtml(w, ex) + '</article>';
           }).join('');
 
           trainPanelEl.innerHTML =
             '<div class="panel-head train-head">' +
               '<div>' +
-                '<div class="panel-eyebrow">' + trainData.eyebrow + '</div>' +
-                '<h2 class="panel-title">' + trainData.title + '</h2>' +
+                '<div class="panel-eyebrow">Your ' + esc(lexicon('plan', 'plan')) + '</div>' +
+                '<h2 class="panel-title">' + esc(prog.title) + '</h2>' +
               '</div>' +
-              '<button class="btn-outline" type="button" id="rebuild-program" data-cursor="Open" data-magnetic>' + trainData.rebuild + '</button>' +
+              '<button class="btn-outline" type="button" id="rebuild-program" data-cursor="Open" data-magnetic>Rebuild ' + esc(lexicon('plan', 'program')) + '</button>' +
             '</div>' +
             '<div class="panel-rule"></div>' +
-            '<div class="train-meta"><span class="chip">' + trainData.chip + '</span><span>' + trainData.blurb + '</span></div>' +
+            '<div class="train-meta"><span class="chip">' + num(prog.daysPerWeek) + ' days / week</span>' +
+              '<span>Pick today\u2019s ' + esc(sessionLex) + '. A missed day is not a backlog \u2014 start the next one.</span></div>' +
             '<div class="train-tabs" role="group" aria-label="Sessions">' + tabs + '</div>' +
             '<div class="train-status">' +
-              '<span id="set-counter">0 / ' + TOTAL_SETS + ' sets</span>' +
-              '<button class="btn-accent is-small" type="button" data-complete data-cursor="Finish" data-magnetic>Complete session</button>' +
+              '<span id="set-counter">0 / ' + totalSets(w) + ' sets</span>' +
+              '<button class="btn-accent is-small" type="button" data-complete data-cursor="Finish" data-magnetic>Complete ' + esc(sessionLex) + '</button>' +
             '</div>' +
             '<div class="ex-list">' + cards + '</div>' +
             '<div class="train-finish">' +
-              '<button class="btn-accent is-big" type="button" data-complete data-cursor="Finish" data-magnetic>Complete session</button>' +
+              '<button class="btn-accent is-big" type="button" data-complete data-cursor="Finish" data-magnetic>Complete ' + esc(sessionLex) + '</button>' +
             '</div>';
 
           syncTrainStatus();
@@ -3028,13 +3740,18 @@
         // counter + both Complete buttons; called after every set toggle so the
         // panel never has to be rebuilt while someone is typing in it
         function syncTrainStatus() {
-          const done = doneCount(activeTab);
-          const finished = trainTabs[activeTab].done;
+          const w = activeWorkout();
+          if (!w) return;
+          const done = doneCount(w);
+          const finished = !!w.doneToday;
           const counter = trainPanelEl.querySelector('#set-counter');
-          if (counter) counter.textContent = done + ' / ' + TOTAL_SETS + ' sets';
+          if (counter) counter.textContent = done + ' / ' + totalSets(w) + ' sets';
           trainPanelEl.querySelectorAll('[data-complete]').forEach(function (btn) {
-            btn.disabled = done === 0 && !finished;
-            btn.textContent = finished ? 'Session complete \u2713' : 'Complete session';
+            if (btn.dataset.busy === '1') return;
+            btn.disabled = finished || done === 0;
+            btn.textContent = finished
+              ? cap(sessionWord()) + ' complete \u2713'
+              : 'Complete ' + sessionWord();
           });
         }
 
@@ -3042,6 +3759,7 @@
           const card = trainPanelEl.querySelector('.card.ex[data-ex="' + ex + '"]');
           if (!card) return;
           const slot = card.querySelector('.rest-slot');
+          if (!slot) return;
           const end = restEnds[ex];
           if (!end) { slot.innerHTML = ''; return; }
           const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
@@ -3054,7 +3772,10 @@
         }
 
         function startRest(ex) {
-          restEnds[ex] = Date.now() + trainData.restSeconds * 1000;
+          const w = activeWorkout();
+          const seconds = w ? Math.round(num(w.blocks[ex].restSeconds)) : 0;
+          if (!seconds) return;
+          restEnds[ex] = Date.now() + seconds * 1000;
           paintRest(ex);
           if (restTimer) return;
           restTimer = setInterval(function () {
@@ -3072,74 +3793,191 @@
           delete restEnds[ex];
           paintRest(ex);
         }
+        function clearAllRests() {
+          Object.keys(restEnds).forEach(function (k) { delete restEnds[k]; });
+        }
 
         function toggleSet(ex, k, btn) {
-          const row = trainTabs[activeTab].sets[ex][k];
+          const w = activeWorkout();
+          if (!w) return;
+          const row = drafts[w.id].sets[ex][k];
           row.done = !row.done;
           btn.classList.toggle('is-on', row.done);
           btn.setAttribute('aria-pressed', row.done ? 'true' : 'false');
           btn.closest('.set-row').classList.toggle('is-done', row.done);
           if (row.done) startRest(ex);
-          else if (!trainTabs[activeTab].sets[ex].some(function (r) { return r.done; })) clearRest(ex);
+          else if (!drafts[w.id].sets[ex].some(function (r) { return r.done; })) clearRest(ex);
           syncTrainStatus();
-          saveTab(activeTab);
+          saveDraft(w.id);
         }
 
-        function swapExercise(ex) {
+        function repaintExercise(ex) {
+          const w = activeWorkout();
           const card = trainPanelEl.querySelector('.card.ex[data-ex="' + ex + '"]');
-          if (!card) return;
-          trainTabs[activeTab].swap[ex] = trainTabs[activeTab].swap[ex] ? 0 : 1;
-          saveTab(activeTab);
-          card.classList.add('is-swapping');
-          setTimeout(function () {
-            // set count and their checked state are kept: only the copy changes
-            card.innerHTML = exerciseInnerHtml(activeTab, ex);
-            paintRest(ex);
-            card.classList.remove('is-swapping');
-            refreshCards();
-            refreshMagnets();
-          }, reducedMotion ? 0 : 170);
+          if (!w || !card) return;
+          card.innerHTML = exerciseInnerHtml(w, ex);
+          paintRest(ex);
+          refreshCards();
+          refreshMagnets();
         }
 
-        function completeSession() {
-          const tab = activeTab;
-          if (trainTabs[tab].done) return;
-          const done = doneCount(tab);
-          if (done === 0) return;
-          if (done < TOTAL_SETS &&
-              !window.confirm('Only ' + done + ' of ' + TOTAL_SETS + ' sets are ticked. Finish this session anyway?')) return;
-          trainTabs[tab].done = true;
-          saveTab(tab);
-          syncTrainStatus();
-          // Home's weekly count is the one place Train writes outside itself
-          homeData.week.value = Math.min(homeData.week.goal, homeData.week.value + 1);
-          buildPanel();
-          refreshCards();
-          if (current === 'mercury') playPanelReveal();
+        // "Can't do this?" asks WRECK what else works instead of flipping to a
+        // hardcoded alternative.
+        async function openSwap(ex) {
+          const w = activeWorkout();
+          if (!w) return;
+          const id = w.blocks[ex].exerciseId;
+          if (subsCache[id]) { subsOpen[ex] = true; repaintExercise(ex); return; }
+          subsOpen[ex] = 'loading';
+          repaintExercise(ex);
+          try {
+            const res = await api.get('/api/ui/substitutions?exerciseId=' +
+              encodeURIComponent(id) + '&reason=' + encodeURIComponent(SUB_REASON));
+            subsCache[id] = Array.isArray(res.data) ? res.data : [];
+            subsOpen[ex] = true;
+          } catch (err) {
+            reportWrite(err);
+            delete subsOpen[ex];
+          }
+          repaintExercise(ex);
+        }
+
+        function chooseSub(ex, index) {
+          const w = activeWorkout();
+          if (!w) return;
+          const list = subsCache[w.blocks[ex].exerciseId] || [];
+          const opt = list[index];
+          if (!opt) return;
+          drafts[w.id].swap[ex] = { id: opt.id, name: opt.name };
+          delete subsOpen[ex];
+          saveDraft(w.id);
+          repaintExercise(ex);
+          toast('Swapped to ' + opt.name);
+        }
+
+        function undoSwap(ex) {
+          const w = activeWorkout();
+          if (!w) return;
+          drafts[w.id].swap[ex] = null;
+          delete subsOpen[ex];
+          saveDraft(w.id);
+          repaintExercise(ex);
+        }
+
+        // Only the sets the user actually ticked are sent; kg goes only when
+        // something was typed. The server computes everything else.
+        function sessionPayload(w) {
+          const d = drafts[w.id];
+          const exercises = [];
+          w.blocks.forEach(function (b, ex) {
+            const sets = d.sets[ex]
+              .filter(function (r) { return r.done; })
+              .map(function (r) {
+                const out = { reps: Math.max(0, Math.min(100, parseInt(r.reps, 10) || 0)), done: true };
+                const kg = parseFloat(r.kg);
+                if (String(r.kg).trim() !== '' && isFinite(kg) && kg >= 0 && kg <= 500) {
+                  out.loadKg = Math.round(kg * 10) / 10;
+                }
+                return out;
+              });
+            if (!sets.length) return;
+            const sub = d.swap[ex];
+            const item = {
+              exerciseId: sub ? sub.id : b.exerciseId,
+              name: sub ? sub.name : b.name,
+              sets: sets
+            };
+            if (sub) {
+              item.substitutedFor = b.exerciseId;
+              item.substituteReason = SUB_REASON;
+            }
+            exercises.push(item);
+          });
+          return { workoutId: w.id, workoutLabel: w.label, exercises: exercises };
+        }
+
+        async function finishSession(btn) {
+          const w = activeWorkout();
+          if (!w || w.doneToday || btn.dataset.busy === '1') return;
+          const payload = sessionPayload(w);
+          const done = payload.exercises.reduce(function (n, ex) { return n + ex.sets.length; }, 0);
+          if (!done) return;
+          const total = totalSets(w);
+          if (done < total && !window.confirm('Only ' + done + ' of ' + total +
+              ' sets are ticked. Finish this ' + sessionWord() + ' anyway?')) return;
+          if (!busyOn(btn)) return;
+          trainPanelEl.querySelectorAll('[data-complete]').forEach(function (b) { b.disabled = true; });
+          try {
+            await api.post('/api/ui/workouts', payload);
+            clearDraft(w.id);
+            clearAllRests();
+            await refreshSnapshot();
+            toast(cap(sessionWord()) + ' logged');
+          } catch (err) {
+            reportWrite(err);
+            busyOff(btn);
+            syncTrainStatus();
+          }
+        }
+
+        async function rebuildProgram(btn) {
+          if (!window.confirm('Rebuild your ' + lexicon('plan', 'plan') +
+              '? Today\u2019s unticked sets will be rebuilt too.')) return;
+          if (!busyOn(btn)) return;
+          try {
+            await api.post('/api/ui/program/regenerate', {});
+            Object.keys(drafts).forEach(function (id) { clearDraft(id); });
+            activeWorkoutId = null;
+            clearAllRests();
+            await refreshSnapshot();
+            toast(cap(lexicon('plan', 'plan')) + ' rebuilt');
+          } catch (err) {
+            reportWrite(err);
+            busyOff(btn);
+          }
         }
 
         trainPanelEl.addEventListener('click', function (e) {
           const t = e.target;
           const check = t.closest('[data-check]');
           if (check) {
-            toggleSet(Number(check.closest('.card.ex').getAttribute('data-ex')), Number(check.getAttribute('data-check')), check);
+            toggleSet(Number(check.closest('.card.ex').getAttribute('data-ex')),
+              Number(check.getAttribute('data-check')), check);
             return;
           }
           const swap = t.closest('[data-swap]');
-          if (swap) { swapExercise(Number(swap.getAttribute('data-swap'))); return; }
+          if (swap) { openSwap(Number(swap.getAttribute('data-swap'))); return; }
+          const unswap = t.closest('[data-unswap]');
+          if (unswap) { undoSwap(Number(unswap.getAttribute('data-unswap'))); return; }
+          const sub = t.closest('[data-sub]');
+          if (sub) {
+            const parts = sub.getAttribute('data-sub').split(':');
+            chooseSub(Number(parts[0]), Number(parts[1]));
+            return;
+          }
+          const close = t.closest('[data-sub-close]');
+          if (close) {
+            const ex = Number(close.getAttribute('data-sub-close'));
+            delete subsOpen[ex];
+            repaintExercise(ex);
+            return;
+          }
           const rest = t.closest('[data-rest]');
           if (rest) { clearRest(Number(rest.getAttribute('data-rest'))); return; }
           const tab = t.closest('[data-tab]');
           if (tab) {
-            const i = Number(tab.getAttribute('data-tab'));
-            if (i === activeTab) return;
-            activeTab = i;
-            Object.keys(restEnds).forEach(function (k) { delete restEnds[k]; });
+            const id = tab.getAttribute('data-tab');
+            if (id === activeWorkoutId) return;
+            activeWorkoutId = id;
+            clearAllRests();
+            Object.keys(subsOpen).forEach(function (k) { delete subsOpen[k]; });
             buildTrainPanel();
             return;
           }
-          if (t.closest('[data-complete]')) { completeSession(); return; }
-          if (t.closest('#rebuild-program')) toast('Program builder coming soon');
+          const complete = t.closest('[data-complete]');
+          if (complete) { finishSession(complete); return; }
+          const rebuild = t.closest('#rebuild-program');
+          if (rebuild) rebuildProgram(rebuild);
         });
 
         // digits only for reps; one decimal point allowed for kg
@@ -3148,179 +3986,115 @@
           const reps = el.classList.contains('in-reps');
           const kg = el.classList.contains('in-kg');
           if (!reps && !kg) return;
+          const w = activeWorkout();
+          if (!w) return;
           const cleaned = reps
             ? el.value.replace(/[^0-9]/g, '')
             : el.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
           if (cleaned !== el.value) el.value = cleaned;
           const ex = Number(el.closest('.card.ex').getAttribute('data-ex'));
           const k = Number(el.closest('.set-row').getAttribute('data-set'));
-          trainTabs[activeTab].sets[ex][k][reps ? 'reps' : 'kg'] = cleaned;
-          saveTab(activeTab);
+          drafts[w.id].sets[ex][k][reps ? 'reps' : 'kg'] = cleaned;
+          saveDraft(w.id);
         });
-
-
-
-
         /* ---- EAT ---- */
-        // Everything the Eat panel renders lives here.
-        const eatData = {
-          eyebrow: 'Surplus',
-          title: 'Eat',
-          chip: 'Regional',
-          chipToast: 'Food list: Regional (South India)',
-          targetsLabel: 'Targets \u00b7 Surplus',
-          derivedCta: 'How derived',
-          // TODO: replace with the real derivation once the maths is settled
-          derivedCopy: 'Your targets start from body weight and activity level, then add a surplus for the goal you picked. Protein is set per kilo first; carbs and fat split what is left.',
-          meals: ['Breakfast', 'Lunch', 'Snacks', 'Dinner'],
-          tabs: [
-            { key: 'log', label: "Today's log" },
-            { key: 'add', label: 'Add food' },
-            { key: 'plan', label: 'Day plan' }
-          ],
-          empty: { title: 'Nothing logged yet today.', sub: 'Use Add food, or build a day plan to get started.' },
-          macros: [
-            // Calories uses the ink colour so the line survives the light theme
-            { key: 'kcal', label: 'Calories', target: 2363, unit: '', color: 'var(--card-ink)' },
-            { key: 'p', label: 'Protein', target: 112, unit: 'g', color: '#FF4A0F' },
-            { key: 'c', label: 'Carbs', target: 330, unit: 'g', color: '#6FBF8B' },
-            { key: 'f', label: 'Fat', target: 66, unit: 'g', color: '#E5484D' }
-          ],
-          // TODO: confirm values with me
-          foods: [
-            { id: 'idli',    name: 'Idli',          serving: '2 pieces', kcal: 116, p: 4,    c: 24, f: 0.6, meal: 'Breakfast' },
-            { id: 'dosa',    name: 'Dosa',          serving: '1 dosa',   kcal: 168, p: 4,    c: 25, f: 6,   meal: 'Breakfast' },
-            { id: 'sambar',  name: 'Sambar',        serving: '1 cup',    kcal: 139, p: 7,    c: 20, f: 4,   meal: 'Breakfast' },
-            { id: 'rice',    name: 'Rice',          serving: '1 cup',    kcal: 205, p: 4,    c: 45, f: 0.4, meal: 'Lunch' },
-            { id: 'chapati', name: 'Chapati',       serving: '1 piece',  kcal: 104, p: 3,    c: 18, f: 2.5, meal: 'Dinner' },
-            { id: 'dal',     name: 'Dal',           serving: '1 cup',    kcal: 198, p: 12,   c: 32, f: 2,   meal: 'Lunch' },
-            { id: 'curd',    name: 'Curd',          serving: '1 cup',    kcal: 98,  p: 11,   c: 12, f: 1,   meal: 'Lunch' },
-            { id: 'eggs',    name: 'Boiled eggs',   serving: '2 eggs',   kcal: 156, p: 13,   c: 1,  f: 11,  meal: 'Breakfast' },
-            { id: 'chicken', name: 'Chicken curry', serving: '1 cup',    kcal: 243, p: 25,   c: 6,  f: 13,  meal: 'Dinner' },
-            { id: 'paneer',  name: 'Paneer',        serving: '100 g',    kcal: 296, p: 18,   c: 4,  f: 23,  meal: 'Dinner' },
-            { id: 'banana',  name: 'Banana',        serving: '1 medium', kcal: 105, p: 1.3,  c: 27, f: 0.4, meal: 'Snacks' },
-            { id: 'milk',    name: 'Milk',          serving: '1 glass',  kcal: 149, p: 8,    c: 12, f: 8,   meal: 'Snacks' }
-          ]
-        };
-
+        // Targets, the food list and today's log are all the server's. Nothing
+        // here adds up a macro: POST /api/ui/food computes them and the
+        // refetched snapshot carries the result back.
         const eatPanelEl = document.getElementById('eat-panel');
-        const MACRO_KEYS = eatData.macros.map(function (m) { return m.key; });
-
-        function foodById(id) {
-          return eatData.foods.filter(function (fd) { return fd.id === id; })[0] || null;
-        }
-        function eatStoreKey() { return 'pj-eat-' + dayKey(); }
-
-        // [{ id, foodId, meal, servings }] -- one entry per logged portion
-        let eatLog = (function () {
-          let saved = null;
-          try { saved = JSON.parse(localStorage.getItem(eatStoreKey()) || 'null'); } catch (e) {}
-          if (!Array.isArray(saved)) return [];
-          return saved.filter(function (it) {
-            return it && foodById(it.foodId) && eatData.meals.indexOf(it.meal) > -1 && Number(it.servings) > 0;
-          }).map(function (it) {
-            return { id: it.id || ('l' + Math.random().toString(36).slice(2, 9)), foodId: it.foodId, meal: it.meal, servings: Number(it.servings) };
-          });
-        })();
-
-        function saveEatLog() {
-          try { localStorage.setItem(eatStoreKey(), JSON.stringify(eatLog)); } catch (e) {}
-        }
+        const MEALS = [
+          { label: 'Breakfast', key: 'breakfast' },
+          { label: 'Lunch', key: 'lunch' },
+          { label: 'Snacks', key: 'snack' },
+          { label: 'Dinner', key: 'dinner' }
+        ];
+        const EAT_TABS = [
+          { key: 'log', label: 'Today\u2019s log' },
+          { key: 'add', label: 'Add food' },
+          { key: 'plan', label: 'Day plan' }
+        ];
 
         let eatTab = 'log';
         let derivedOpen = false;
-        let newRowId = null;
-        const addServings = {};   // food id -> servings chosen in the Add food tab
+        let addMeal = MEALS[0].key;
         let foodQuery = '';
+        const addUnits = {};        // food id -> units chosen in the Add food tab
+        let dayPlan = null;
 
-        function eatTotals() {
-          const t = { kcal: 0, p: 0, c: 0, f: 0 };
-          eatLog.forEach(function (it) {
-            const fd = foodById(it.foodId);
-            if (!fd) return;
-            MACRO_KEYS.forEach(function (k) { t[k] += fd[k] * it.servings; });
-          });
-          return t;
+        function macroDefs() {
+          const t = targets();
+          return [
+            // Calories uses the ink colour so the line survives the light theme
+            { key: 'kcal', label: 'Calories', target: num(t.calories), decimals: 0, color: 'var(--card-ink)' },
+            { key: 'proteinG', label: 'Protein', target: num(t.proteinG), decimals: 1, color: '#FF4A0F' },
+            { key: 'carbsG', label: 'Carbs', target: num(t.carbsG), decimals: 1, color: '#6FBF8B' },
+            { key: 'fatG', label: 'Fat', target: num(t.fatG), decimals: 1, color: '#E5484D' }
+          ];
         }
-
-        function round1(v) { return Math.round(v * 10) / 10; }
-        function servingLabel(fd, servings) {
-          return (servings === 1 ? '' : servings + ' \u00d7 ') + fd.serving;
+        function macroText(m, value) {
+          const shown = m.decimals ? round1(value) : Math.round(value).toLocaleString();
+          return shown + ' / ' + m.target.toLocaleString();
+        }
+        function mealLabel(key) {
+          for (let i = 0; i < MEALS.length; i++) if (MEALS[i].key === key) return MEALS[i].label;
+          return cap(key || '');
+        }
+        function unitsLabel(fd, units) {
+          const unit = fd && fd.unit ? fd.unit : 'serving';
+          return (num(units) === 1 ? '' : round1(units) + ' \u00d7 ') + unit;
+        }
+        function prettyCuisine(c) {
+          return String(c).replace(/[_-]+/g, ' ').replace(/\b\w/g, function (ch) { return ch.toUpperCase(); });
+        }
+        // The catalog already arrives filtered to the user's diet, so the chip
+        // reports what is in it rather than naming a region of its own.
+        function cuisineChip() {
+          const seen = [];
+          foodCatalog().forEach(function (fd) {
+            const c = fd.cuisine ? String(fd.cuisine) : '';
+            if (c && seen.indexOf(c) < 0) seen.push(c);
+          });
+          if (!seen.length) return '';
+          return seen.length === 1 ? prettyCuisine(seen[0]) : seen.length + ' cuisines';
         }
 
         function macroCellHtml(m, value) {
-          const over = value > m.target;
-          const shown = m.key === 'kcal' ? Math.round(value).toLocaleString() : round1(value);
+          const over = m.target > 0 && value > m.target;
           return '<div class="macro" style="--c: ' + m.color + '">' +
               '<div class="macro-top"><span class="macro-name">' + m.label + '</span>' +
               '<span class="macro-read' + (over ? ' is-over' : '') + '" data-macro="' + m.key + '">' +
-                shown + ' / ' + m.target.toLocaleString() + '</span></div>' +
+                macroText(m, value) + '</span></div>' +
               '<div class="macro-bar"><i data-macro-fill="' + m.key + '" style="width:' +
-                Math.min(100, m.target ? value / m.target * 100 : 0).toFixed(1) + '%"></i></div>' +
+                (m.target ? Math.min(100, value / m.target * 100) : 0).toFixed(1) + '%"></i></div>' +
             '</div>';
         }
 
-        // Patches the four numbers and bars in place. Used after every add/remove
-        // so the Add food search box never loses focus to a full rebuild.
-        function syncMacros(animate) {
-          const t = eatTotals();
-          eatData.macros.forEach(function (m) {
-            const read = eatPanelEl.querySelector('[data-macro="' + m.key + '"]');
-            const fill = eatPanelEl.querySelector('[data-macro-fill="' + m.key + '"]');
-            const value = t[m.key];
-            if (fill) fill.style.width = Math.min(100, m.target ? value / m.target * 100 : 0).toFixed(1) + '%';
-            if (!read) return;
-            read.classList.toggle('is-over', value > m.target);
-            const text = function (v) {
-              return (m.key === 'kcal' ? Math.round(v).toLocaleString() : round1(v)) + ' / ' + m.target.toLocaleString();
-            };
-            if (animate && value > 0) {
-              const from = Number(read.getAttribute('data-from')) || 0;
-              animateValue(function (p) { read.textContent = text(from + (value - from) * p); }, 700);
-            } else {
-              read.textContent = text(value);
-            }
-            read.setAttribute('data-from', value);
-          });
-          syncHomeCalories();
-        }
-
-        // Home's calories card is the one place Eat writes outside itself
-        function syncHomeCalories() {
-          const kcal = Math.round(eatTotals().kcal);
-          if (homeData.calories.value === kcal) return;
-          homeData.calories.value = kcal;
-          buildPanel();
-          refreshCards();
-          if (current === 'mercury') playPanelReveal();
-        }
-
         function logTabHtml() {
-          if (!eatLog.length) {
+          const entries = foodToday().entries;
+          if (!entries.length) {
             return '<article class="card empty-card">' +
-                '<div class="empty-title">' + eatData.empty.title + '</div>' +
-                '<div class="empty-sub">' + eatData.empty.sub + '</div>' +
+                '<div class="empty-title">Nothing logged yet today.</div>' +
+                '<div class="empty-sub">Use Add food, or build a day plan to get started.</div>' +
               '</article>';
           }
-          return eatData.meals.map(function (meal) {
-            const items = eatLog.filter(function (it) { return it.meal === meal; });
+          return MEALS.map(function (meal) {
+            const items = entries.filter(function (it) { return it.meal === meal.key; });
             if (!items.length) return '';
             let kcal = 0;
             const rows = items.map(function (it) {
-              const fd = foodById(it.foodId);
-              kcal += fd.kcal * it.servings;
-              return '<div class="log-row' + (it.id === newRowId ? ' is-new' : '') + '">' +
-                  '<div><div class="log-name">' + fd.name + '</div>' +
-                  '<div class="log-serve">' + servingLabel(fd, it.servings) + '</div></div>' +
-                  '<span class="log-kcal">' + Math.round(fd.kcal * it.servings) + '</span>' +
-                  '<span class="log-macros">P ' + round1(fd.p * it.servings) + ' \u00b7 C ' + round1(fd.c * it.servings) +
-                    ' \u00b7 F ' + round1(fd.f * it.servings) + '</span>' +
-                  '<button class="icon-btn" type="button" data-remove="' + it.id +
-                    '" data-cursor="Remove" aria-label="Remove ' + fd.name + '">\u00d7</button>' +
+              kcal += num(it.kcal);
+              return '<div class="log-row">' +
+                  '<div><div class="log-name">' + esc(it.name) + '</div>' +
+                  '<div class="log-serve">' + esc(unitsLabel(foodById(it.foodId), it.units)) + '</div></div>' +
+                  '<span class="log-kcal">' + Math.round(num(it.kcal)) + '</span>' +
+                  '<span class="log-macros">P ' + round1(it.proteinG) + ' \u00b7 C ' + round1(it.carbsG) +
+                    ' \u00b7 F ' + round1(it.fatG) + '</span>' +
+                  '<button class="icon-btn" type="button" data-remove="' + esc(it.id) +
+                    '" data-cursor="Remove" aria-label="Remove ' + esc(it.name) + '">\u00d7</button>' +
                 '</div>';
             }).join('');
             return '<article class="card">' +
-                '<div class="meal-head"><span class="meal-name">' + meal + '</span>' +
+                '<div class="meal-head"><span class="meal-name">' + meal.label + '</span>' +
                 '<span class="meal-kcal">' + Math.round(kcal) + ' kcal</span></div>' + rows +
               '</article>';
           }).join('');
@@ -3328,161 +4102,181 @@
 
         function foodListHtml() {
           const q = foodQuery.trim().toLowerCase();
-          const list = eatData.foods.filter(function (fd) {
-            return !q || fd.name.toLowerCase().indexOf(q) > -1;
+          const list = foodCatalog().filter(function (fd) {
+            return !q || String(fd.name).toLowerCase().indexOf(q) > -1;
           });
-          if (!list.length) return '<div class="food-empty">No food matches \u201c' + foodQuery + '\u201d.</div>';
+          if (!foodCatalog().length) {
+            return '<div class="food-empty">WRECK has no food list for you yet.</div>';
+          }
+          if (!list.length) return '<div class="food-empty">No food matches \u201c' + esc(foodQuery) + '\u201d.</div>';
           return list.map(function (fd) {
-            const sv = addServings[fd.id] || 1;
-            return '<div class="food-row" data-food="' + fd.id + '">' +
-                '<div><div class="food-name">' + fd.name + '</div>' +
-                '<div class="food-macros">' + fd.serving + ' \u00b7 ' + fd.kcal + ' kcal \u00b7 P ' + fd.p +
-                  ' \u00b7 C ' + fd.c + ' \u00b7 F ' + fd.f + '</div></div>' +
+            const u = addUnits[fd.id] || 1;
+            return '<div class="food-row" data-food="' + esc(fd.id) + '">' +
+                '<div><div class="food-name">' + esc(fd.name) + '</div>' +
+                '<div class="food-macros">' + esc(fd.unit) + ' \u00b7 ' + Math.round(num(fd.kcal)) +
+                  ' kcal \u00b7 P ' + round1(fd.proteinG) + ' \u00b7 C ' + round1(fd.carbsG) +
+                  ' \u00b7 F ' + round1(fd.fatG) + '</div></div>' +
                 '<div class="stepper">' +
-                  '<button type="button" data-step="-1" aria-label="Less ' + fd.name + '">\u2212</button>' +
-                  '<span data-serve="' + fd.id + '">' + sv + '</span>' +
-                  '<button type="button" data-step="1" aria-label="More ' + fd.name + '">+</button>' +
+                  '<button type="button" data-step="-1" aria-label="Less ' + esc(fd.name) + '">\u2212</button>' +
+                  '<span data-serve="' + esc(fd.id) + '">' + round1(u) + '</span>' +
+                  '<button type="button" data-step="1" aria-label="More ' + esc(fd.name) + '">+</button>' +
                 '</div>' +
-                '<button class="btn-accent is-small" type="button" data-add="' + fd.id + '" data-cursor="Add">Add</button>' +
+                '<button class="btn-accent is-small" type="button" data-add="' + esc(fd.id) + '" data-cursor="Add">Add</button>' +
               '</div>';
           }).join('');
         }
 
         function addTabHtml() {
-          const opts = eatData.meals.map(function (m) {
-            return '<option value="' + m + '"' + (m === addMeal ? ' selected' : '') + '>' + m + '</option>';
+          const opts = MEALS.map(function (m) {
+            return '<option value="' + m.key + '"' + (m.key === addMeal ? ' selected' : '') + '>' + m.label + '</option>';
           }).join('');
           return '<article class="card">' +
               '<div class="add-controls">' +
-                '<input id="food-search" type="search" placeholder="Search food" value="' + foodQuery + '" aria-label="Search food" />' +
+                '<input id="food-search" type="search" placeholder="Search food" value="' + esc(foodQuery) + '" aria-label="Search food" />' +
                 '<select id="meal-select" aria-label="Meal">' + opts + '</select>' +
               '</div>' +
               '<div id="food-list">' + foodListHtml() + '</div>' +
             '</article>';
         }
 
-        // TODO: placeholder generator -- fills each meal from its own foods until
-        // the meal's slice of the calorie target is covered. Not nutrition advice.
-        function buildDayPlan() {
-          const kcalTarget = eatData.macros[0].target;
-          const share = { Breakfast: 0.25, Lunch: 0.3, Snacks: 0.15, Dinner: 0.3 };
-          return eatData.meals.map(function (meal) {
-            const budget = kcalTarget * share[meal];
-            const pool = eatData.foods.filter(function (fd) { return fd.meal === meal; });
-            const items = [];
-            let kcal = 0;
-            // stop once the meal is close enough rather than always adding a
-            // whole extra serving, which used to overshoot every budget
-            for (let i = 0; i < pool.length && kcal < budget * 0.9; i++) {
-              const need = (budget - kcal) / pool[i].kcal;
-              const servings = Math.max(1, Math.round(need * 2) / 2);
-              items.push({ foodId: pool[i].id, servings: servings });
-              kcal += pool[i].kcal * servings;
-            }
-            return { meal: meal, items: items };
-          });
-        }
-
-        let dayPlan = null;
-
         function planTabHtml() {
           if (!dayPlan) {
             return '<article class="card">' +
-                '<div class="plan-intro">A starting point for the day, built from the regional list to land near your targets.</div>' +
+                '<div class="plan-intro">A starting point for the day, built by WRECK from your own food list to land near your targets.</div>' +
                 '<button class="btn-accent" type="button" id="make-plan" data-cursor="Build" data-magnetic>Build my day plan</button>' +
               '</article>';
           }
-          const cards = dayPlan.map(function (grp) {
+          const items = Array.isArray(dayPlan.items) ? dayPlan.items : [];
+          const cards = MEALS.map(function (meal) {
+            const mine = items.filter(function (it) { return it.meal === meal.key; });
+            if (!mine.length) return '';
             let kcal = 0;
-            const rows = grp.items.map(function (it) {
+            const rows = mine.map(function (it) {
               const fd = foodById(it.foodId);
-              kcal += fd.kcal * it.servings;
-              return '<div class="log-row"><div><div class="log-name">' + fd.name + '</div>' +
-                '<div class="log-serve">' + servingLabel(fd, it.servings) + '</div></div>' +
-                '<span class="log-kcal">' + Math.round(fd.kcal * it.servings) + '</span></div>';
+              const each = fd ? num(fd.kcal) * num(it.units) : 0;
+              kcal += each;
+              return '<div class="log-row"><div><div class="log-name">' + esc(it.name) + '</div>' +
+                '<div class="log-serve">' + esc(unitsLabel(fd, it.units)) + '</div></div>' +
+                '<span class="log-kcal">' + (fd ? Math.round(each) : '') + '</span></div>';
             }).join('');
             return '<article class="card">' +
-                '<div class="meal-head"><span class="meal-name">' + grp.meal + '</span>' +
-                '<span class="meal-kcal">' + Math.round(kcal) + ' kcal</span></div>' + rows +
+                '<div class="meal-head"><span class="meal-name">' + meal.label + '</span>' +
+                (kcal ? '<span class="meal-kcal">' + Math.round(kcal) + ' kcal</span>' : '') + '</div>' + rows +
               '</article>';
           }).join('');
-          let total = 0;
-          dayPlan.forEach(function (grp) {
-            grp.items.forEach(function (it) { total += foodById(it.foodId).kcal * it.servings; });
-          });
+          const totals = dayPlan.totals || {};
           return cards + '<article class="card">' +
-              '<div class="plan-total">Plan total: ' + Math.round(total) + ' kcal of ' +
-                eatData.macros[0].target.toLocaleString() + '</div>' +
-              '<button class="btn-accent" type="button" id="add-plan" data-cursor="Add" data-magnetic>Add all to log</button>' +
+              '<div class="plan-total">Plan total: ' + Math.round(num(totals.kcal)) + ' kcal of ' +
+                num(targets().calories).toLocaleString() + ' \u00b7 ' + round1(totals.proteinG) + ' g protein</div>' +
+              '<button class="btn-accent" type="button" id="add-plan" data-cursor="Add" data-magnetic>Log this day</button>' +
               '<button class="btn-outline" type="button" id="redo-plan" data-cursor="Build">Rebuild</button>' +
             '</article>';
         }
 
-        let addMeal = eatData.meals[0];
-
         function buildEatPanel() {
-          const t = eatTotals();
-          const tabs = eatData.tabs.map(function (tb) {
+          if (!snap) { eatPanelEl.innerHTML = ''; return; }
+          const t = foodToday().totals;
+          const tg = targets();
+          const macros = macroDefs();
+          const chip = cuisineChip();
+          const basis = Array.isArray(tg.basis) ? tg.basis : [];
+
+          const tabs = EAT_TABS.map(function (tb) {
             return '<button class="tab-text' + (tb.key === eatTab ? ' is-active' : '') + '" type="button" data-eat-tab="' +
               tb.key + '" aria-pressed="' + (tb.key === eatTab ? 'true' : 'false') + '">' + tb.label + '</button>';
           }).join('');
 
           const body = eatTab === 'add' ? addTabHtml() : eatTab === 'plan' ? planTabHtml() : logTabHtml();
+          const direction = tg.direction ? cap(tg.direction) : 'Targets';
 
           eatPanelEl.innerHTML =
             '<div class="panel-head eat-head">' +
               '<div>' +
-                '<div class="panel-eyebrow">' + eatData.eyebrow + '</div>' +
-                '<h2 class="panel-title">' + eatData.title + '</h2>' +
+                '<div class="panel-eyebrow">' + esc(direction) + '</div>' +
+                '<h2 class="panel-title">' + esc(stateLabel('earth')) + '</h2>' +
               '</div>' +
-              '<button class="chip" type="button" id="regional-chip" data-cursor="Open">' + eatData.chip + '</button>' +
+              (chip ? '<button class="chip" type="button" id="regional-chip" data-cursor="Open">' + esc(chip) + '</button>' : '') +
             '</div>' +
             '<div class="panel-rule"></div>' +
             '<article class="card targets">' +
-              '<div class="targets-head"><span class="card-label">' + eatData.targetsLabel + '</span>' +
-              '<button class="link-macro" type="button" id="how-derived" data-cursor="Open">' + eatData.derivedCta + '</button></div>' +
-              '<div class="macro-grid">' + eatData.macros.map(function (m) { return macroCellHtml(m, t[m.key]); }).join('') + '</div>' +
-              (derivedOpen ? '<div class="derived-pop">' + eatData.derivedCopy +
-                '<div><button type="button" id="close-derived">Close</button></div></div>' : '') +
+              '<div class="targets-head"><span class="card-label">Targets \u00b7 ' + esc(direction) + '</span>' +
+              (basis.length ? '<button class="link-macro" type="button" id="how-derived" data-cursor="Open">How derived</button>' : '') +
+              '</div>' +
+              '<div class="macro-grid">' + macros.map(function (m) {
+                return macroCellHtml(m, num(t[m.key]));
+              }).join('') + '</div>' +
+              (derivedOpen && basis.length
+                ? '<div class="derived-pop"><ul class="derived-list">' +
+                    basis.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' +
+                    '<div><button type="button" id="close-derived">Close</button></div></div>'
+                : '') +
             '</article>' +
             '<div class="eat-tabs" role="group" aria-label="Eat views">' + tabs + '</div>' +
             '<div class="eat-body">' + body + '</div>';
-
-          eatData.macros.forEach(function (m) {
-            const read = eatPanelEl.querySelector('[data-macro="' + m.key + '"]');
-            if (read) read.setAttribute('data-from', t[m.key]);
-          });
 
           refreshCards();
           refreshMagnets();
         }
 
-        function addFood(foodId, meal, servings) {
+        async function addFood(foodId, meal, units, btn) {
           const fd = foodById(foodId);
-          if (!fd || !(servings > 0)) return;
-          const entry = { id: 'l' + Math.random().toString(36).slice(2, 9), foodId: foodId, meal: meal, servings: servings };
-          eatLog.push(entry);
-          saveEatLog();
-          newRowId = entry.id;
-          eatTab = 'log';
-          buildEatPanel();
-          syncMacros(true);
-          toast('Added ' + fd.name + ' to ' + meal);
-          setTimeout(function () {
-            if (newRowId !== entry.id) return;
-            newRowId = null;
-            const row = eatPanelEl.querySelector('.log-row.is-new');
-            if (row) row.classList.remove('is-new');
-          }, 1700);
+          if (!fd || !busyOn(btn)) return;
+          try {
+            await api.post('/api/ui/food', { foodId: foodId, units: units, meal: meal });
+            eatTab = 'log';
+            await refreshSnapshot();
+            toast('Added ' + fd.name + ' to ' + mealLabel(meal));
+          } catch (err) {
+            reportWrite(err);
+            busyOff(btn);
+          }
         }
 
-        function removeLogItem(id) {
-          const before = eatLog.length;
-          eatLog = eatLog.filter(function (it) { return it.id !== id; });
-          if (eatLog.length === before) return;
-          saveEatLog();
-          buildEatPanel();
-          syncMacros(false);
+        async function removeLogItem(id, btn) {
+          if (!busyOn(btn)) return;
+          try {
+            await api.del('/api/ui/food/' + encodeURIComponent(id));
+            await refreshSnapshot();
+          } catch (err) {
+            reportWrite(err);
+            busyOff(btn);
+          }
+        }
+
+        async function fetchDayPlan(btn) {
+          if (!busyOn(btn)) return;
+          try {
+            const res = await api.get('/api/ui/day-plan');
+            dayPlan = res.data || null;
+            buildEatPanel();
+          } catch (err) {
+            reportWrite(err);
+            busyOff(btn);
+          }
+        }
+
+        // One POST per item, in order, so a rejected line stops the rest rather
+        // than half-logging a day behind the user's back.
+        async function logDayPlan(btn) {
+          const items = (dayPlan && Array.isArray(dayPlan.items)) ? dayPlan.items : [];
+          if (!items.length || !busyOn(btn)) return;
+          try {
+            for (let i = 0; i < items.length; i++) {
+              await api.post('/api/ui/food', {
+                foodId: items[i].foodId,
+                units: num(items[i].units),
+                meal: items[i].meal
+              });
+            }
+            dayPlan = null;
+            eatTab = 'log';
+            await refreshSnapshot();
+            toast('Day plan logged');
+          } catch (err) {
+            reportWrite(err);
+            busyOff(btn);
+            await refreshSnapshot().catch(function () {});
+          }
         }
 
         eatPanelEl.addEventListener('click', function (e) {
@@ -3493,7 +4287,6 @@
             const key = tab.getAttribute('data-eat-tab');
             if (key === eatTab) return;
             eatTab = key;
-            newRowId = null;
             buildEatPanel();
             return;
           }
@@ -3502,43 +4295,35 @@
           if (step) {
             const row = step.closest('[data-food]');
             const id = row.getAttribute('data-food');
-            const next = Math.max(0.5, Math.min(20, (addServings[id] || 1) + Number(step.getAttribute('data-step')) * 0.5));
-            addServings[id] = next;
-            row.querySelector('[data-serve="' + id + '"]').textContent = next;
+            const next = Math.max(0.5, Math.min(20,
+              (addUnits[id] || 1) + Number(step.getAttribute('data-step')) * 0.5));
+            addUnits[id] = next;
+            row.querySelector('[data-serve="' + CSS.escape(id) + '"]').textContent = round1(next);
             return;
           }
 
           const add = t.closest('[data-add]');
           if (add) {
             const id = add.getAttribute('data-add');
-            addFood(id, addMeal, addServings[id] || 1);
+            addFood(id, addMeal, addUnits[id] || 1, add);
             return;
           }
 
           const rem = t.closest('[data-remove]');
-          if (rem) { removeLogItem(rem.getAttribute('data-remove')); return; }
+          if (rem) { removeLogItem(rem.getAttribute('data-remove'), rem); return; }
 
           if (t.closest('#how-derived')) { derivedOpen = true; buildEatPanel(); return; }
           if (t.closest('#close-derived')) { derivedOpen = false; buildEatPanel(); return; }
-          if (t.closest('#regional-chip')) { toast(eatData.chipToast); return; }
-
-          if (t.closest('#make-plan') || t.closest('#redo-plan')) { dayPlan = buildDayPlan(); buildEatPanel(); return; }
-          if (t.closest('#add-plan')) {
-            const plan = dayPlan || [];
-            let last = null;
-            plan.forEach(function (grp) {
-              grp.items.forEach(function (it) {
-                last = { id: 'l' + Math.random().toString(36).slice(2, 9), foodId: it.foodId, meal: grp.meal, servings: it.servings };
-                eatLog.push(last);
-              });
-            });
-            saveEatLog();
-            dayPlan = null;
-            eatTab = 'log';
-            buildEatPanel();
-            syncMacros(true);
-            toast('Day plan added to today\u2019s log');
+          const chip = t.closest('#regional-chip');
+          if (chip) {
+            toast('Food list: ' + chip.textContent + ' \u00b7 ' + foodCatalog().length + ' foods');
+            return;
           }
+
+          const make = t.closest('#make-plan') || t.closest('#redo-plan');
+          if (make) { dayPlan = null; fetchDayPlan(make); return; }
+          const log = t.closest('#add-plan');
+          if (log) logDayPlan(log);
         });
 
         // the search only replaces the list, so the field keeps focus and caret
@@ -3552,173 +4337,42 @@
         eatPanelEl.addEventListener('change', function (e) {
           if (e.target.id === 'meal-select') addMeal = e.target.value;
         });
-
-
         /* ---- PROGRESS ---- */
-        // Copy and thresholds in one place; the numbers come from the stores that
-        // Train, Eat and Home's check-in already write.
-        const progressData = {
-          eyebrow: 'Progress',
-          title: 'What is changing',
-          changesTitle: 'What WRECK changed, and why',
-          weightKey: 'pj-weight',
-          decisionsKey: 'pj-progress-decisions',
-          windowDays: 7,
-          // TODO: tune with me
-          lowReadiness: 50,
-          proteinShortfall: 0.7,
-          proteinMinDays: 3,
-          cards: {
-            adherence: { label: 'Training adherence', unit: 'of 4 this week', color: '#6FBF8B' },
-            protein:   { label: 'Protein adherence', color: '#FF4A0F',
-                         empty: 'No food logged this week yet.' },
-            weight:    { label: 'Body weight', empty: 'No entries yet.',
-                         placeholder: "Today's weight (kg)", cta: 'Log' },
-            consistency: { label: 'Consistency',
-                           tail: 'The <span class="accent">habit</span> is the metric that matters most early on. Keep showing up.' }
-          },
-          emptyChange: 'Nothing changed yet. Log a check-in, a session or a meal and WRECK will explain every adjustment here.'
-        };
-
+        // Every number here is read out of the snapshot's history; the "what
+        // changed" list is WRECK's own adaptations, not a rule this file runs.
         const progressPanelEl = document.getElementById('progress-panel');
+        const PROGRESS_WINDOW = 7;
 
-        function readJson(key, fallback) {
-          try {
-            const v = JSON.parse(localStorage.getItem(key) || 'null');
-            return v === null ? fallback : v;
-          } catch (e) { return fallback; }
-        }
-        function writeJson(key, value) {
-          try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
-        }
-
-        // "this week" is the last N days including today, not a Monday reset:
-        // a streak should not blank out at midnight on Sunday
-        function recentKeys() {
-          const out = [];
-          const now = new Date();
-          for (let i = 0; i < progressData.windowDays; i++) {
-            const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-            out.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'));
-          }
-          return out;
-        }
-
-        // Train writes one key per session tab per day; count the finished ones
         function trainStats() {
-          const recent = recentKeys();
+          const hist = (snap && snap.history && Array.isArray(snap.history.workouts)) ? snap.history.workouts : [];
+          const recent = recentDates(PROGRESS_WINDOW);
           let week = 0, allTime = 0;
-          for (let i = 0; i < localStorage.length; i++) {
-            const key = localStorage.key(i);
-            const m = key && key.match(/^pj-train-(\d{4}-\d{2}-\d{2})-\d+$/);
-            if (!m) continue;
-            const rec = readJson(key, null);
-            if (!rec || !rec.done) continue;
+          hist.forEach(function (h) {
+            if (!h || h.completed === false) return;
             allTime++;
-            if (recent.indexOf(m[1]) > -1) week++;
-          }
+            if (recent.indexOf(String(h.date)) > -1) week++;
+          });
           return { week: week, allTime: allTime };
         }
 
-        // average daily protein over the days that actually have entries
         function eatStats() {
-          let total = 0, days = 0;
-          recentKeys().forEach(function (date) {
-            const log = readJson('pj-eat-' + date, null);
-            if (!Array.isArray(log) || !log.length) return;
-            let p = 0;
-            log.forEach(function (it) {
-              const fd = foodById(it.foodId);
-              if (fd) p += fd.p * it.servings;
-            });
-            total += p;
-            days++;
+          const days = (snap && snap.history && Array.isArray(snap.history.foodDays)) ? snap.history.foodDays : [];
+          const recent = recentDates(PROGRESS_WINDOW);
+          let total = 0, counted = 0;
+          days.forEach(function (d) {
+            if (!d || recent.indexOf(String(d.date)) < 0) return;
+            total += num(d.proteinG);
+            counted++;
           });
-          return { avg: days ? total / days : 0, days: days };
+          return { avg: counted ? total / counted : 0, days: counted };
         }
 
         function weightEntries() {
-          const raw = readJson(progressData.weightKey, []);
-          if (!Array.isArray(raw)) return [];
+          const raw = (snap && Array.isArray(snap.weight)) ? snap.weight : [];
           return raw
-            .filter(function (e) { return e && typeof e.date === 'string' && Number(e.kg) > 0; })
-            .map(function (e) { return { date: e.date, kg: Number(e.kg) }; })
+            .filter(function (e) { return e && typeof e.date === 'string' && num(e.kg) > 0; })
+            .map(function (e) { return { date: e.date, kg: round1(e.kg) }; })
             .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
-        }
-
-        // Prefers what Home actually saved; falls back to the live sliders so a
-        // check-in that was adjusted but not logged still reads through.
-        function checkinValues() {
-          const saved = readJson('pj-checkin', null);
-          const out = {};
-          checkin.fields.forEach(function (fld) {
-            const v = saved && saved[fld.key];
-            out[fld.key] = (typeof v === 'number' && v >= 1 && v <= checkin.max) ? v : checkinState[fld.key];
-          });
-          return out;
-        }
-
-        // TODO: tune with me -- energy and sleep read up, soreness and stress read
-        // down, each 1-5. All fours-and-threes lands mid-scale by design.
-        function readinessScore(v) {
-          const raw = (v.energy - 1) + (v.sleep - 1) + (checkin.max - v.soreness) + (checkin.max - v.stress);
-          return Math.round(raw / ((checkin.max - 1) * 4) * 100);
-        }
-
-        // TODO: tune with me -- three rules today; each returns one change entry.
-        function progressRules() {
-          const items = [];
-          const today = dayKey();
-          const cv = checkinValues();
-          const readiness = readinessScore(cv);
-          const tr = trainStats();
-          const ea = eatStats();
-          const proteinTarget = eatData.macros.filter(function (m) { return m.key === 'p'; })[0].target;
-
-          if (readiness < progressData.lowReadiness) {
-            items.push({
-              id: 'ease-load',
-              title: "Eased today's training load",
-              date: today,
-              desc: 'Your latest check-in shows low readiness, so WRECK trims volume on the next hard session. Push again once readiness recovers.',
-              basis: [
-                'Readiness ' + readiness + ' / 100',
-                'Energy ' + cv.energy + '/' + checkin.max + ', sleep ' + cv.sleep + '/' + checkin.max +
-                  ', soreness ' + cv.soreness + '/' + checkin.max + ', stress ' + cv.stress + '/' + checkin.max,
-                'Affects: Next resistance session volume'
-              ]
-            });
-          }
-
-          if (ea.days >= progressData.proteinMinDays && ea.avg < proteinTarget * progressData.proteinShortfall) {
-            items.push({
-              id: 'raise-protein',
-              title: 'Raised protein focus',
-              date: today,
-              desc: 'Protein has been running well under target across the week, so WRECK pushes higher-protein options to the front of your food list.',
-              basis: [
-                'Average ' + Math.round(ea.avg) + ' g of ' + proteinTarget + ' g',
-                'Logged on ' + ea.days + ' of ' + progressData.windowDays + ' days',
-                'Affects: Food ordering and day plan'
-              ]
-            });
-          }
-
-          if (tr.week >= homeData.week.goal) {
-            items.push({
-              id: 'hold-progression',
-              title: 'Held progression \u2014 on track',
-              date: today,
-              desc: 'You hit every session this week, so WRECK keeps the current progression rather than backing it off.',
-              basis: [
-                tr.week + ' of ' + homeData.week.goal + ' sessions this week',
-                tr.allTime + ' sessions all-time',
-                'Affects: Next week\u2019s load progression'
-              ]
-            });
-          }
-
-          return items;
         }
 
         function sparklineHtml(entries) {
@@ -3730,7 +4384,7 @@
           const hi = Math.max.apply(null, vals);
           const span = hi - lo || 1;
           const coords = pts.map(function (e, i) {
-            const x = pts.length === 1 ? w / 2 : (i / (pts.length - 1)) * w;
+            const x = (i / (pts.length - 1)) * w;
             const y = h - ((e.kg - lo) / span) * h;
             return x.toFixed(2) + ',' + y.toFixed(2);
           });
@@ -3742,11 +4396,10 @@
         }
 
         function weightCardHtml() {
-          const cfg = progressData.cards.weight;
           const entries = weightEntries();
           let head;
           if (!entries.length) {
-            head = '<div class="prog-body">' + cfg.empty + '</div>';
+            head = '<div class="prog-body">No entries yet.</div>';
           } else {
             const last = entries[entries.length - 1];
             const first = entries[0];
@@ -3754,92 +4407,93 @@
             const sign = delta > 0 ? '+' : '';
             head = '<div class="prog-big"><span class="prog-num">' + last.kg + '</span><span class="prog-unit">kg</span></div>' +
               '<div class="weight-delta">' + (entries.length > 1
-                ? sign + (Math.round(delta * 10) / 10) + ' kg since ' + first.date
-                : 'First entry logged ' + first.date) + '</div>' +
+                ? sign + round1(delta) + ' kg since ' + esc(first.date)
+                : 'First entry logged ' + esc(first.date)) + '</div>' +
               sparklineHtml(entries);
           }
           return '<article class="card">' +
-              '<div class="card-label">' + cfg.label + '</div>' + head +
+              '<div class="card-label">Body weight</div>' + head +
               '<div class="weight-row">' +
-                '<input id="weight-input" type="text" inputmode="decimal" placeholder="' + cfg.placeholder + '" aria-label="' + cfg.placeholder + '" />' +
-                '<button class="btn-accent is-small" type="button" id="weight-log" data-cursor="Log" data-magnetic disabled>' + cfg.cta + '</button>' +
+                '<input id="weight-input" type="text" inputmode="decimal" placeholder="Today\u2019s weight (kg)" aria-label="Today\u2019s weight in kilograms" />' +
+                '<button class="btn-accent is-small" type="button" id="weight-log" data-cursor="Log" data-magnetic disabled>Log</button>' +
               '</div>' +
             '</article>';
         }
 
-        function changeHtml(item, status) {
-          const badge = status === 'accepted' ? 'Accepted' : status === 'dismissed' ? 'Dismissed' : 'Proposed';
-          const cls = status === 'accepted' ? ' is-accepted' : status === 'dismissed' ? ' is-dismissed' : '';
+        function adaptationHtml(item) {
+          const inputs = Array.isArray(item.inputs) ? item.inputs : [];
+          const applied = !!item.applied;
           return '<div class="change">' +
               '<div class="change-head">' +
-                '<h4 class="change-title">' + item.title + '</h4>' +
-                '<span class="badge' + cls + '">' + badge + '</span>' +
-                '<span class="change-date">' + item.date + '</span>' +
+                '<h4 class="change-title">' + esc(item.title) + '</h4>' +
+                '<span class="badge' + (applied ? ' is-accepted' : '') + '">' + (applied ? 'Applied' : 'Proposed') + '</span>' +
+                '<span class="change-date">' + esc(item.date) + '</span>' +
               '</div>' +
-              '<div class="change-desc">' + item.desc + '</div>' +
-              '<div class="change-basis">Based on</div>' +
-              '<ul>' + item.basis.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>' +
-              (status ? '' :
-                '<div class="change-actions">' +
-                  '<button class="btn-mini is-accept" type="button" data-decide="accepted" data-rule="' + item.id + '" data-cursor="Accept">Accept</button>' +
-                  '<button class="btn-mini" type="button" data-decide="dismissed" data-rule="' + item.id + '" data-cursor="Dismiss">Dismiss</button>' +
-                '</div>') +
+              '<div class="change-desc">' + esc(item.reason) + '</div>' +
+              (item.affected ? '<div class="change-desc">Affects: ' + esc(item.affected) + '</div>' : '') +
+              (inputs.length
+                ? '<div class="change-basis">Based on</div><ul>' +
+                    inputs.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>'
+                : '') +
             '</div>';
         }
 
         function buildProgressPanel() {
+          if (!snap) { progressPanelEl.innerHTML = ''; return; }
           const tr = trainStats();
           const ea = eatStats();
-          const proteinTarget = eatData.macros.filter(function (m) { return m.key === 'p'; })[0].target;
-          const c = progressData.cards;
-          const decisions = readJson(progressData.decisionsKey, {}) || {};
-          const items = progressRules();
+          const proteinTarget = num(targets().proteinG);
+          const weekTarget = num(snap.week && snap.week.target);
+          const items = (Array.isArray(snap.adaptations) ? snap.adaptations : []);
+          const sessionLex = sessionWord();
 
           const changes = items.length
-            ? '<div class="change-list">' + items.map(function (it) {
-                return changeHtml(it, decisions[it.id] || null);
-              }).join('') + '</div>'
-            : '<article class="card"><div class="prog-body">' + progressData.emptyChange + '</div></article>';
+            ? '<div class="change-list">' + items.map(adaptationHtml).join('') + '</div>'
+            : '<article class="card"><div class="prog-body">Nothing changed yet. Log a check-in, a ' +
+                esc(sessionLex) + ' or a meal and WRECK will explain every adjustment here.</div></article>';
 
           progressPanelEl.innerHTML =
             '<div class="panel-head">' +
-              '<div class="panel-eyebrow">' + progressData.eyebrow + '</div>' +
-              '<h2 class="panel-title">' + progressData.title + '</h2>' +
+              '<div class="panel-eyebrow">' + esc(stateLabel('mars')) + '</div>' +
+              '<h2 class="panel-title">What is changing</h2>' +
             '</div>' +
             '<div class="panel-rule"></div>' +
 
             '<div class="prog-grid">' +
 
               '<article class="card">' +
-                '<div class="card-label">' + c.adherence.label + '</div>' +
+                '<div class="card-label">Training adherence</div>' +
                 '<div class="prog-big"><span class="prog-num" data-count="' + tr.week + '">0</span>' +
-                '<span class="prog-unit">' + c.adherence.unit + '</span></div>' +
-                '<div class="macro-bar" style="--c: ' + c.adherence.color + '"><i data-fill="' +
-                  Math.min(100, homeData.week.goal ? tr.week / homeData.week.goal * 100 : 0).toFixed(1) + '"></i></div>' +
-                '<div class="prog-note">' + tr.allTime + ' sessions logged all-time.</div>' +
+                '<span class="prog-unit">of ' + weekTarget + ' this week</span></div>' +
+                '<div class="macro-bar" style="--c: #6FBF8B"><i data-fill="' +
+                  (weekTarget ? Math.min(100, tr.week / weekTarget * 100) : 0).toFixed(1) + '"></i></div>' +
+                '<div class="prog-note">' + tr.allTime + ' ' + esc(sessionLex) +
+                  (tr.allTime === 1 ? '' : 's') + ' logged all-time.</div>' +
               '</article>' +
 
               '<article class="card">' +
-                '<div class="card-label">' + c.protein.label + '</div>' +
+                '<div class="card-label">Protein adherence</div>' +
                 '<div class="prog-big"><span class="prog-num" data-count="' + Math.round(ea.avg) + '">0</span>' +
                 '<span class="prog-unit">avg / ' + proteinTarget + ' g</span></div>' +
-                '<div class="macro-bar" style="--c: ' + c.protein.color + '"><i data-fill="' +
-                  Math.min(100, ea.avg / proteinTarget * 100).toFixed(1) + '"></i></div>' +
+                '<div class="macro-bar" style="--c: #FF4A0F"><i data-fill="' +
+                  (proteinTarget ? Math.min(100, ea.avg / proteinTarget * 100) : 0).toFixed(1) + '"></i></div>' +
                 '<div class="prog-note">' + (ea.days
-                  ? 'Logged on ' + ea.days + ' of ' + progressData.windowDays + ' days.'
-                  : c.protein.empty) + '</div>' +
+                  ? 'Logged on ' + ea.days + ' of ' + PROGRESS_WINDOW + ' days.'
+                  : 'No food logged this week yet.') + '</div>' +
               '</article>' +
 
               weightCardHtml() +
 
               '<article class="card">' +
-                '<div class="card-label">' + c.consistency.label + '</div>' +
-                '<div class="prog-body">You have logged ' + tr.allTime + ' session(s). ' + c.consistency.tail + '</div>' +
+                '<div class="card-label">Consistency</div>' +
+                '<div class="prog-body">You have logged ' + tr.allTime + ' ' + esc(sessionLex) +
+                  (tr.allTime === 1 ? '' : 's') +
+                  '. The <span class="accent">habit</span> is the metric that matters most early on. Keep showing up.</div>' +
               '</article>' +
 
             '</div>' +
 
-            '<h3 class="prog-section">' + progressData.changesTitle + '</h3>' +
+            '<h3 class="prog-section">What WRECK changed, and why</h3>' +
             '<div class="panel-rule"></div>' +
             changes;
 
@@ -3864,34 +4518,29 @@
           });
         }
 
-        function logWeight(value) {
+        async function logWeight(value, btn) {
           const kg = Number(value);
-          if (!(kg > 0) || kg > 400) return;
-          const today = dayKey();
-          const entries = weightEntries().filter(function (e) { return e.date !== today; });
-          entries.push({ date: today, kg: Math.round(kg * 10) / 10 });
-          entries.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
-          writeJson(progressData.weightKey, entries);
-          buildProgressPanel();
-          playProgressReveal();
-          toast('Logged ' + (Math.round(kg * 10) / 10) + ' kg for today');
+          if (!(kg >= 30 && kg <= 250)) {
+            toast('Enter a weight between 30 and 250 kg.');
+            return;
+          }
+          if (!busyOn(btn)) return;
+          try {
+            await api.post('/api/ui/weight', { weightKg: Math.round(kg * 10) / 10 });
+            await refreshSnapshot();
+            playProgressReveal();
+            toast('Logged ' + round1(kg) + ' kg for today');
+          } catch (err) {
+            reportWrite(err);
+            busyOff(btn);
+          }
         }
 
         progressPanelEl.addEventListener('click', function (e) {
-          const decide = e.target.closest('[data-decide]');
-          if (decide) {
-            const status = decide.getAttribute('data-decide');
-            const decisions = readJson(progressData.decisionsKey, {}) || {};
-            decisions[decide.getAttribute('data-rule')] = status;
-            writeJson(progressData.decisionsKey, decisions);
-            buildProgressPanel();
-            toast(status === 'accepted' ? 'Change accepted' : 'Change dismissed');
-            return;
-          }
-          if (e.target.closest('#weight-log')) {
-            const input = progressPanelEl.querySelector('#weight-input');
-            if (input) logWeight(input.value);
-          }
+          const log = e.target.closest('#weight-log');
+          if (!log) return;
+          const input = progressPanelEl.querySelector('#weight-input');
+          if (input) logWeight(input.value, log);
         });
 
         // decimals only, and the Log button stays dim until the value is usable
@@ -3901,23 +4550,27 @@
           if (cleaned !== e.target.value) e.target.value = cleaned;
           const kg = Number(cleaned);
           const btn = progressPanelEl.querySelector('#weight-log');
-          if (btn) btn.disabled = !(kg > 0 && kg <= 400);
+          if (btn && btn.dataset.busy !== '1') btn.disabled = !(kg >= 30 && kg <= 250);
         });
 
         progressPanelEl.addEventListener('keydown', function (e) {
           if (e.target.id === 'weight-input' && e.key === 'Enter') {
             e.preventDefault();
-            logWeight(e.target.value);
+            const btn = progressPanelEl.querySelector('#weight-log');
+            if (btn) logWeight(e.target.value, btn);
           }
         });
-
-
         /* ---- COACH ---- */
-        // All Coach copy and config. The monitor screen is the panel on a wide
-        // viewport; below 900 the identical markup goes into #coach-panel.
+        // POST /api/coach is the coach. WRECK holds the user's data, so nothing
+        // is uploaded from here: a free message sends its text and the last 20
+        // turns, a quick action sends its intent and nothing else. The offline
+        // engine below is only a fallback for a failed request, and it answers
+        // from the snapshot this client already has.
+        const coachScreenEl = document.getElementById('coach-screen');
+        const coachFitEl = document.getElementById('coach-fit');
+        const coachPanelEl = document.getElementById('coach-panel');
+
         const coachData = {
-          eyebrow: 'Coach',
-          title: 'Talk it through',
           clear: 'Clear',
           placeholder: 'Ask about today, your targets, or a change',
           foot: 'The coach explains your plan from your real data. For medical or injury questions, please see a qualified professional.',
@@ -3932,197 +4585,144 @@
           designW: 800,
           designH: 480,
           quick: [
-            { id: 'tired',   label: "I'm tired today" },
-            { id: 'missed',  label: 'I missed a workout' },
-            { id: 'meal',    label: 'Change my meal' },
-            { id: 'explain', label: "Explain today's workout" },
-            { id: 'eat',     label: 'What should I eat' },
-            { id: 'why',     label: 'Why did my plan change' }
+            { id: 'tired',   intent: 'tired',           label: 'I\u2019m tired today' },
+            { id: 'missed',  intent: 'missed',          label: 'I missed a workout' },
+            { id: 'meal',    intent: 'change_meal',     label: 'Change my meal' },
+            { id: 'explain', intent: 'explain_workout', label: 'Explain today\u2019s workout' },
+            { id: 'eat',     intent: 'what_eat',        label: 'What should I eat' },
+            { id: 'why',     intent: 'why_changed',     label: 'Why did my plan change' }
           ],
-          // one coaching cue per exercise name; anything unlisted falls back
-          cues: {
-            'Goblet Squat': 'Keep your chest tall and your elbows inside your knees.',
-            'Romanian Deadlift': 'Hips back first, and stop where your hamstrings tighten.',
-            'Dumbbell Bench Press': 'Lower under control; do not bounce off your chest.',
-            'Dumbbell Row': 'Pull to the hip, not the armpit.',
-            'Overhead Press': 'Squeeze your glutes so your lower back stays out of it.',
-            'Reverse Lunge': 'Step back, not forward, to keep the front knee calm.',
-            'Glute Bridge': 'Finish with the hips level, not arched.',
-            'Incline Dumbbell Press': 'Low incline only; steep turns it into a shoulder press.',
-            'One-arm Row': 'Keep your hips square through every rep.',
-            'Lateral Raise': 'Light weight, no swing, stop at shoulder height.'
-          },
           fallback: 'I can help with a few things from your own data:\n\n\u00b7 how you are feeling today and what that changes\n\u00b7 today\u2019s session and how to do each movement\n\u00b7 what is left on your calories and protein\n\u00b7 why your plan changed recently\n\nTap a quick action below, or ask in your own words.'
         };
 
-        const coachScreenEl = document.getElementById('coach-screen');
-        const coachFitEl = document.getElementById('coach-fit');
-        const coachPanelEl = document.getElementById('coach-panel');
+        function coachOnScreen() { return window.matchMedia('(min-width: 900px)').matches; }
+        function coachHost() { return coachOnScreen() ? coachFitEl : coachPanelEl; }
 
-        function coachOnScreen() {
-          return window.matchMedia('(min-width: 900px)').matches;
-        }
-        function coachHost() {
-          return coachOnScreen() ? coachFitEl : coachPanelEl;
-        }
-        function coachStoreKey() { return 'pj-coach-' + dayKey(); }
-
-        // [{ role: 'coach' | 'user', text, actions? }]
-        let coachLog = (function () {
-          const saved = readJson(coachStoreKey(), null);
-          if (!Array.isArray(saved)) return [];
-          return saved.filter(function (m) {
-            return m && (m.role === 'coach' || m.role === 'user') && typeof m.text === 'string';
-          });
-        })();
+        // In memory for the session only: the chat is not something this client
+        // keeps on the device.
+        let coachLog = [];
         let coachBusy = false;
         let coachGreeted = false;
         let coachOffline = false;
         let coachMounted = null;
 
-        function saveCoachLog() { writeJson(coachStoreKey(), coachLog.slice(-40)); }
-
-        function todaySession() {
-          return trainData.sessions[activeTab] || trainData.sessions[0];
-        }
-        function todayPlan() {
-          return trainData.plans[todaySession().plan];
-        }
-
-        /* ---- the snapshot: the only user data that ever leaves the browser ---- */
-        function coachSnapshot() {
-          const tr = trainStats();
-          const ea = eatStats();
-          const cv = checkinValues();
-          const totals = eatTotals();
-          const targets = {};
-          eatData.macros.forEach(function (m) { targets[m.key] = m.target; });
-          const w = weightEntries();
+        /* ---- the offline engine: every answer comes from the snapshot ---- */
+        function macroRemaining() {
+          const t = foodToday().totals;
+          const tg = targets();
           return {
-            name: homeData.name,
-            todaySession: todaySession().label,
-            setsDone: doneCount(activeTab),
-            setsTotal: TOTAL_SETS,
-            sessionsThisWeek: tr.week,
-            sessionsGoal: homeData.week.goal,
-            sessionsAllTime: tr.allTime,
-            calories: Math.round(totals.kcal),
-            caloriesTarget: targets.kcal,
-            protein: Math.round(totals.p),
-            proteinTarget: targets.p,
-            proteinWeekAvg: Math.round(ea.avg),
-            daysLogged: ea.days,
-            readiness: readinessScore(cv),
-            checkin: cv,
-            latestWeightKg: w.length ? w[w.length - 1].kg : null,
-            recentChanges: progressRules().map(function (it) { return it.title; })
+            kcalLeft: Math.round(num(tg.calories) - num(t.kcal)),
+            proteinLeft: Math.round(num(tg.proteinG) - num(t.proteinG))
           };
         }
-
-        /* ---- the offline engine: every answer comes from stored data ---- */
-        function esc(t) {
-          return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        function bestFoods(limit) {
+          return foodCatalog().slice().filter(function (fd) {
+            return num(fd.kcal) > 0;
+          }).sort(function (a, b) {
+            return (num(b.proteinG) / num(b.kcal)) - (num(a.proteinG) / num(a.kcal));
+          }).slice(0, limit);
         }
-
-        function remainingFoods() {
-          const totals = eatTotals();
-          const kcalLeft = eatData.macros[0].target - totals.kcal;
-          const pTarget = eatData.macros.filter(function (m) { return m.key === 'p'; })[0].target;
-          const pLeft = pTarget - totals.p;
-          // highest protein per calorie first, then whatever still fits
-          const picks = eatData.foods.slice().sort(function (a, b) {
-            return (b.p / b.kcal) - (a.p / a.kcal);
-          }).filter(function (fd) {
-            return kcalLeft <= 0 || fd.kcal <= Math.max(160, kcalLeft);
-          }).slice(0, 3);
-          return { kcalLeft: Math.round(kcalLeft), pLeft: Math.round(pLeft), picks: picks };
-        }
+        function openPlanet(label, to) { return { kind: 'travel', to: to, label: label }; }
 
         function replyTired() {
-          const cv = checkinValues();
-          const r = readinessScore(cv);
-          if (r < progressData.lowReadiness) {
+          const ci = snap && snap.checkIn;
+          if (!ci) {
             return {
-              text: 'Readiness is ' + r + ' / 100 today, which is low. That usually means less volume, not a day off \u2014 keep the same movements and cut a set from each.\n\nI can ease today\u2019s session and record why.',
-              actions: [{ kind: 'ease', label: 'Ease today\u2019s session' }]
+              text: 'You have not logged a check-in today, so I have nothing to read your readiness from. Log one on Home and I will look again.\n\nTiredness on its own is not a reason to skip: start the warm-up and judge it on the first working set.',
+              actions: [openPlanet('Open ' + stateLabel('mercury'), 'mercury')]
+            };
+          }
+          const r = Math.round(num(ci.readiness));
+          if (r < 50) {
+            return {
+              text: 'Readiness is ' + r + ' / 100 today, which is low. That usually means less volume, not a day off \u2014 keep the same movements and cut a set from each.\n\nEnergy ' + num(ci.energy) + '/5, sleep ' + num(ci.sleep) + '/5, soreness ' + num(ci.soreness) + '/5, stress ' + num(ci.stress) + '/5.',
+              actions: [openPlanet('Open ' + stateLabel('venus'), 'venus')]
             };
           }
           return {
-            text: 'Readiness is ' + r + ' / 100, which is in normal range, so tiredness alone is not a reason to back off. Start the warm-up and judge it on the first working set \u2014 if that moves badly, cut a set.\n\nIf you want, update your check-in on Home and I will look again.',
-            actions: [{ kind: 'travel', to: 'mercury', label: 'Open Home' }]
+            text: 'Readiness is ' + r + ' / 100, which is in normal range, so tiredness alone is not a reason to back off. Start the warm-up and judge it on the first working set \u2014 if that moves badly, cut a set.\n\nIf something has changed, update your check-in on ' + stateLabel('mercury') + ' and I will look again.',
+            actions: [openPlanet('Open ' + stateLabel('mercury'), 'mercury')]
           };
         }
 
         function replyMissed() {
-          const tr = trainStats();
+          const week = (snap && snap.week) || { sessions: 0, target: 0 };
+          const w = nextWorkout();
           return {
-            text: 'A missed day is not a backlog. Nothing needs making up \u2014 you just start the next one.\n\nNext up is ' + todaySession().label +
-              '. You are at ' + tr.week + ' of ' + homeData.week.goal + ' sessions this week.',
-            actions: [{ kind: 'travel', to: 'venus', label: 'Open Train' }]
+            text: 'A missed day is not a backlog. Nothing needs making up \u2014 you just start the next one.\n\n' +
+              (w ? 'Next up is ' + w.label + '. ' : '') +
+              'You are at ' + num(week.sessions) + ' of ' + num(week.target) + ' ' + sessionWord() +
+              (num(week.target) === 1 ? '' : 's') + ' this week.',
+            actions: [openPlanet('Open ' + stateLabel('venus'), 'venus')]
           };
         }
 
         function replyEat() {
-          const r = remainingFoods();
-          const lines = r.picks.map(function (fd) {
-            return '\u00b7 ' + fd.name + ' (' + fd.serving + ') \u2014 ' + fd.kcal + ' kcal, ' + fd.p + ' g protein';
+          const r = macroRemaining();
+          const picks = bestFoods(3);
+          const lines = picks.map(function (fd) {
+            return '\u00b7 ' + fd.name + ' (' + fd.unit + ') \u2014 ' + Math.round(num(fd.kcal)) +
+              ' kcal, ' + round1(fd.proteinG) + ' g protein';
           }).join('\n');
           const head = r.kcalLeft > 0
-            ? 'You have ' + r.kcalLeft + ' kcal and ' + Math.max(0, r.pLeft) + ' g of protein left today.'
+            ? 'You have ' + r.kcalLeft + ' kcal and ' + Math.max(0, r.proteinLeft) + ' g of protein left today.'
             : 'You are ' + Math.abs(r.kcalLeft) + ' kcal over target, so keep anything else small and protein-heavy.';
           return {
-            text: head + '\n\nThese fit best:\n' + lines,
-            actions: r.picks.map(function (fd) {
-              return { kind: 'addFood', food: fd.id, meal: fd.meal, label: 'Add ' + fd.name };
-            })
+            text: head + (lines ? '\n\nHighest protein per calorie on your list:\n' + lines : ''),
+            actions: [openPlanet('Open ' + stateLabel('earth'), 'earth')]
           };
         }
 
         function replyExplain() {
-          const plan = todayPlan();
-          const lines = plan.map(function (ex, i) {
-            const name = exerciseAt(activeTab, i).name;
-            return '\u00b7 ' + name + ' \u2014 ' + trainData.setsPerExercise + ' \u00d7 10-12. ' +
-              (coachData.cues[name] || 'Control the lowering, then drive back up.');
+          const w = nextWorkout();
+          if (!w) {
+            return { text: 'There is no session on your plan right now. Rebuild it on ' + stateLabel('venus') + ' and I will walk you through it.',
+                     actions: [openPlanet('Open ' + stateLabel('venus'), 'venus')] };
+          }
+          const lines = (w.blocks || []).map(function (b) {
+            return '\u00b7 ' + b.name + ' \u2014 ' + schemeText(b) + '. ' +
+              (b.note || 'Control the lowering, then drive back up.');
           }).join('\n');
           return {
-            text: todaySession().label + ' today. ' + doneCount(activeTab) + ' of ' + TOTAL_SETS + ' sets are done.\n\n' + lines,
-            actions: [{ kind: 'travel', to: 'venus', label: 'Open Train' }]
+            text: w.label + ' today' + (w.focus ? ' \u2014 ' + w.focus : '') + '.\n\n' + lines,
+            actions: [openPlanet('Open ' + stateLabel('venus'), 'venus')]
           };
         }
 
         function replyWhy() {
-          const items = progressRules();
+          const items = (snap && Array.isArray(snap.adaptations)) ? snap.adaptations : [];
           if (!items.length) {
-            return { text: 'Nothing has changed yet. Log a check-in, a session or a meal and I will explain every adjustment here.', actions: [] };
+            return { text: 'Nothing has changed yet. Log a check-in, a ' + sessionWord() +
+              ' or a meal and I will explain every adjustment here.', actions: [] };
           }
           const lines = items.map(function (it) {
-            return '\u00b7 ' + it.title + ' \u2014 ' + it.desc;
+            return '\u00b7 ' + it.title + ' \u2014 ' + it.reason;
           }).join('\n\n');
           return {
             text: 'Here is what WRECK changed recently and why:\n\n' + lines,
-            actions: [{ kind: 'travel', to: 'mars', label: 'Open Progress' }]
+            actions: [openPlanet('Open ' + stateLabel('mars'), 'mars')]
           };
         }
 
         function replyWeight() {
           const w = weightEntries();
           if (!w.length) {
-            return { text: 'No weight logged yet. Add today\u2019s on Progress and I can track the trend from there \u2014 one reading means nothing, two weeks of them means a lot.',
-                     actions: [{ kind: 'travel', to: 'mars', label: 'Open Progress' }] };
+            return { text: 'No weight logged yet. Add today\u2019s on ' + stateLabel('mars') +
+                ' and I can track the trend from there \u2014 one reading means nothing, two weeks of them means a lot.',
+                     actions: [openPlanet('Open ' + stateLabel('mars'), 'mars')] };
           }
           const last = w[w.length - 1], first = w[0];
-          const d = Math.round((last.kg - first.kg) * 10) / 10;
+          const d = round1(last.kg - first.kg);
           return {
             text: 'Latest is ' + last.kg + ' kg' + (w.length > 1
               ? ', ' + (d > 0 ? '+' : '') + d + ' kg since ' + first.date + ' across ' + w.length + ' entries.'
               : ', your first entry.') + '\n\nJudge it on the trend over weeks, not day to day.',
-            actions: [{ kind: 'travel', to: 'mars', label: 'Open Progress' }]
+            actions: [openPlanet('Open ' + stateLabel('mars'), 'mars')]
           };
         }
 
-        // keyword intent matching -- deliberately simple and offline
-        function coachReply(text) {
+        // keyword intent matching -- deliberately simple, and offline
+        function offlineReply(text) {
           const q = String(text || '').toLowerCase();
           const has = function () {
             for (let i = 0; i < arguments.length; i++) if (q.indexOf(arguments[i]) > -1) return true;
@@ -4137,20 +4737,19 @@
           return { text: coachData.fallback, actions: [] };
         }
 
-        function quickReply(id) {
-          if (id === 'tired') return replyTired();
-          if (id === 'missed') return replyMissed();
-          if (id === 'meal' || id === 'eat') return replyEat();
-          if (id === 'explain') return replyExplain();
-          if (id === 'why') return replyWhy();
-          return coachReply(id);
+        function offlineIntentReply(intent) {
+          if (intent === 'tired') return replyTired();
+          if (intent === 'missed') return replyMissed();
+          if (intent === 'change_meal' || intent === 'what_eat') return replyEat();
+          if (intent === 'explain_workout') return replyExplain();
+          if (intent === 'why_changed') return replyWhy();
+          return { text: coachData.fallback, actions: [] };
         }
 
         /* ---- rendering ---- */
         function bubbleHtml(m, i) {
           const acts = (m.actions || []).map(function (a, k) {
-            return '<button type="button" data-act="' + i + ':' + k + '"' +
-              (a.done ? ' disabled' : '') + '>' + esc(a.done ? a.doneLabel || a.label : a.label) + '</button>';
+            return '<button type="button" data-act="' + i + ':' + k + '">' + esc(a.label) + '</button>';
           }).join('');
           return '<div class="bubble is-' + m.role + '" data-i="' + i + '">' +
             esc(m.text).replace(/\n/g, '<br>') +
@@ -4160,13 +4759,13 @@
 
         function coachUiHtml() {
           const quick = coachData.quick.map(function (q) {
-            return '<button class="qa" type="button" data-quick="' + q.id + '" data-cursor="Ask">' + q.label + '</button>';
+            return '<button class="qa" type="button" data-quick="' + q.id + '" data-cursor="Ask">' + esc(q.label) + '</button>';
           }).join('');
           return '<div class="coach-ui">' +
               '<div class="coach-head">' +
                 '<div>' +
-                  '<div class="coach-eyebrow">' + coachData.eyebrow + '</div>' +
-                  '<h2 class="coach-title">' + coachData.title + '</h2>' +
+                  '<div class="coach-eyebrow">' + esc(stateLabel('progress')) + '</div>' +
+                  '<h2 class="coach-title">Talk it through</h2>' +
                 '</div>' +
                 '<button class="coach-clear" type="button" data-coach-clear>' + coachData.clear + '</button>' +
               '</div>' +
@@ -4190,7 +4789,6 @@
           const el = coachLogEl();
           if (el) el.scrollTop = el.scrollHeight;
         }
-
         function renderCoachLog() {
           const el = coachLogEl();
           if (!el) return;
@@ -4202,7 +4800,7 @@
         // between the monitor and the mobile panel on a resize across 900.
         function mountCoach() {
           const host = coachHost();
-          if (!host) return;
+          if (!host || !snap) return;
           const mode = coachOnScreen() ? 'screen' : 'panel';
           if (coachMounted !== mode || !host.querySelector('.coach-ui')) {
             if (coachFitEl) coachFitEl.innerHTML = '';
@@ -4288,7 +4886,6 @@
           const el = coachLogEl();
           if (!el) {
             coachLog.push({ role: 'coach', text: reply.text, actions: reply.actions || [] });
-            saveCoachLog();
             return;
           }
           // typing indicator first, then the text types in place
@@ -4301,71 +4898,27 @@
           wrap.innerHTML = '';
           await typeOut(wrap, reply.text);
           coachLog.push({ role: 'coach', text: reply.text, actions: reply.actions || [] });
-          saveCoachLog();
           renderCoachLog();
         }
 
         function pushUser(text) {
           coachLog.push({ role: 'user', text: text });
-          saveCoachLog();
           renderCoachLog();
         }
 
         async function greetCoach() {
-          // the push is async, so the flag has to flip before the first await or a
-          // second mount slips in and greets again
+          // the push is async, so the flag has to flip before the first await or
+          // a second mount slips in and greets again
           if (coachGreeted || coachLog.length) return;
           coachGreeted = true;
+          const name = (snap && snap.user && snap.user.name) ? snap.user.name : 'there';
+          const w = nextWorkout();
           await pushCoach({
-            text: 'Hi ' + homeData.name + '. I am your WRECK coach. Today\u2019s session is ' + todaySession().label +
-              '. Ask me anything about your plan, or tap a quick action below.',
+            text: 'Hi ' + name + '. I am your WRECK coach. ' +
+              (w ? 'Today\u2019s ' + sessionWord() + ' is ' + w.label + '. ' : '') +
+              'Ask me anything about your plan, or tap a quick action below.',
             actions: []
           });
-        }
-
-        /* ---- the live coach, with the offline engine as the fallback ---- */
-        // Probed once, lazily. A server with no GEMINI_API_KEY answers the POST
-        // with a 503, and the browser logs every non-2xx itself, so ask health
-        // first and simply never post when the key is missing.
-        let coachServer = null;
-        async function coachServerReady() {
-          if (coachServer !== null) return coachServer;
-          const ctrl = new AbortController();
-          const timer = setTimeout(function () { ctrl.abort(); }, 2500);
-          try {
-            const res = await fetch('/api/coach/health', { signal: ctrl.signal });
-            const data = res.ok ? await res.json() : null;
-            coachServer = !!(data && data.ok && data.configured);
-          } catch (e) {
-            coachServer = false;
-          } finally {
-            clearTimeout(timer);
-          }
-          return coachServer;
-        }
-
-        async function askServer(text) {
-          const ctrl = new AbortController();
-          const timer = setTimeout(function () { ctrl.abort(); }, 8000);
-          try {
-            const res = await fetch('/api/coach', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                message: text,
-                history: coachLog.slice(-10).map(function (m) { return { role: m.role, text: m.text }; }),
-                snapshot: coachSnapshot()
-              }),
-              signal: ctrl.signal
-            });
-            if (!res.ok) return null;
-            const data = await res.json();
-            return data && typeof data.reply === 'string' && data.reply.trim() ? data.reply.trim() : null;
-          } catch (e) {
-            return null;
-          } finally {
-            clearTimeout(timer);
-          }
         }
 
         function setOffline(on) {
@@ -4376,49 +4929,50 @@
           if (dot) dot.classList.toggle('is-on', on);
         }
 
-        async function sendCoach(text, quickId) {
+        async function askCoach(body) {
+          const res = await api.post('/api/coach', body);
+          const reply = (res && typeof res.reply === 'string') ? res.reply.trim() : '';
+          return reply || null;
+        }
+
+        async function sendCoach(label, intent) {
           if (coachBusy) return;
-          const clean = String(text || '').trim();
+          const clean = String(label || '').trim();
           if (!clean) return;
           coachBusy = true;
           pushUser(clean);
           try {
-            // Quick actions stay deterministic; only free text asks the server.
-            if (quickId) {
-              await pushCoach(quickReply(quickId));
+            const body = intent
+              ? { intent: intent }
+              : {
+                  text: clean,
+                  history: coachLog.slice(-21, -1).map(function (m) {
+                    return { role: m.role === 'user' ? 'user' : 'coach', text: m.text };
+                  })
+                };
+            const reply = await askCoach(body);
+            if (reply) {
+              setOffline(false);
+              await pushCoach({ text: reply, actions: [] });
             } else {
-              const live = (await coachServerReady()) ? await askServer(clean) : null;
-              setOffline(!live);
-              await pushCoach(live ? { text: live, actions: [] } : coachReply(clean));
+              setOffline(true);
+              await pushCoach(intent ? offlineIntentReply(intent) : offlineReply(clean));
+            }
+          } catch (err) {
+            // A 401 has already put the sign-in screen up: say nothing here.
+            if (!err || err.kind !== 'auth') {
+              setOffline(true);
+              await pushCoach(intent ? offlineIntentReply(intent) : offlineReply(clean));
             }
           } finally {
             coachBusy = false;
           }
         }
 
-        /* ---- inline actions ---- */
         function runCoachAction(mi, ai) {
           const msg = coachLog[mi];
           const act = msg && msg.actions && msg.actions[ai];
-          if (!act || act.done) return;
-
-          if (act.kind === 'travel') { travel(act.to); return; }
-
-          if (act.kind === 'addFood') {
-            addFood(act.food, act.meal, 1);
-            act.done = true;
-            act.doneLabel = 'Added';
-          } else if (act.kind === 'ease') {
-            const decisions = readJson(progressData.decisionsKey, {}) || {};
-            decisions['ease-load'] = 'accepted';
-            writeJson(progressData.decisionsKey, decisions);
-            buildProgressPanel();
-            act.done = true;
-            act.doneLabel = 'Eased';
-            toast('Today\u2019s session eased');
-          }
-          saveCoachLog();
-          renderCoachLog();
+          if (act && act.kind === 'travel') travel(act.to);
         }
 
         function coachDelegate(root) {
@@ -4426,8 +4980,8 @@
             const quick = e.target.closest('[data-quick]');
             if (quick) {
               const id = quick.getAttribute('data-quick');
-              const label = coachData.quick.filter(function (q) { return q.id === id; })[0];
-              sendCoach(label ? label.label : id, id);
+              const q = coachData.quick.filter(function (item) { return item.id === id; })[0];
+              if (q) sendCoach(q.label, q.intent);
               return;
             }
             const act = e.target.closest('[data-act]');
@@ -4439,7 +4993,6 @@
             if (e.target.closest('[data-coach-clear]')) {
               coachLog = [];
               coachGreeted = false;
-              saveCoachLog();
               renderCoachLog();
               greetCoach();
             }
@@ -4468,6 +5021,62 @@
         coachDelegate(coachScreenEl);
         coachDelegate(coachPanelEl);
 
+        /* ---- SETTINGS ---- */
+        const settingsPanelEl = document.getElementById('settings-panel');
+
+        function buildSettingsPanel() {
+          if (!snap) { settingsPanelEl.innerHTML = ''; return; }
+          const user = snap.user || {};
+          const prog = snap.program;
+          settingsPanelEl.innerHTML =
+            '<div class="panel-head">' +
+              '<div class="panel-eyebrow">' + esc(stateLabel('settings')) + '</div>' +
+              '<h2 class="panel-title">Your account</h2>' +
+            '</div>' +
+            '<div class="panel-rule"></div>' +
+            '<div class="panel-grid">' +
+              '<article class="card is-wide">' +
+                '<div class="card-label">Signed in as</div>' +
+                '<h3 class="card-big is-small">' + esc(user.name || '') + '</h3>' +
+                '<div class="card-sub">' + esc(user.email || '') + '</div>' +
+                '<button class="btn-accent is-full" type="button" id="sign-out" data-cursor="Sign out">Sign out</button>' +
+              '</article>' +
+              '<article class="card is-wide">' +
+                '<div class="card-label">Your ' + esc(lexicon('plan', 'plan')) + '</div>' +
+                '<div class="card-note">' + esc(prog ? prog.title : 'Not built yet') +
+                  (prog && num(prog.daysPerWeek) ? ' \u00b7 ' + num(prog.daysPerWeek) + ' days a week' : '') + '</div>' +
+                '<div class="card-sub">' + (modeLabel() ? 'Mode: ' + esc(modeLabel()) : '') + '</div>' +
+              '</article>' +
+            '</div>';
+          refreshCards();
+          refreshMagnets();
+        }
+
+        async function signOut(btn) {
+          if (!busyOn(btn)) return;
+          try { await api.post('/api/ui/auth/logout', {}); } catch (err) { /* the session is going either way */ }
+          snap = null;
+          current = 'mercury';
+          coachLog = [];
+          coachGreeted = false;
+          coachOffline = false;
+          powerOffCoach();
+          auth.mode = 'signin';
+          auth.busy = false;
+          auth.error = '';
+          auth.fields = null;
+          auth.values.email = '';
+          auth.values.password = '';
+          auth.values.displayName = '';
+          showGate('signin');
+          const first = gateCardEl.querySelector('input');
+          if (first) first.focus();
+        }
+
+        settingsPanelEl.addEventListener('click', function (e) {
+          const out = e.target.closest('#sign-out');
+          if (out) signOut(out);
+        });
         /* ---- SCENE: parallax, night life, magnets ---- */
         /* The grass sways on a CSS keyframe of its own. The cursor only drives
            parallax here -- it never deforms the grass. */
@@ -4625,20 +5234,79 @@
         seedNightLife();
 
         /* 12. BOOT ORDER */
-        // a finished session is stored per day, so Home's weekly count survives a reload
-        homeData.week.value = Math.min(homeData.week.goal,
-          homeData.week.value + trainTabs.filter(function (t) { return t.done; }).length);
-        // a logged day is stored per date, so Home's calorie card survives a reload
-        homeData.calories.value = Math.round(eatTotals().kcal);
-        buildPanel();
-        buildTrainPanel();
-        buildEatPanel();
-        buildProgressPanel();
-        resizeCanvas();
-        render();
-        requestAnimationFrame(draw);
-        requestAnimationFrame(cursorLoop);
-        runPreloader();
+        // /api/ui/me decides what the first screen is: a 401 shows sign-in, an
+        // account that has not finished setup shows the setup card, and anyone
+        // else gets the snapshot, the intro video and the planets, for the
+        // server's today.
+        let appStarted = false;
+
+        function buildAllPanels() {
+          buildPanel();
+          buildTrainPanel();
+          buildEatPanel();
+          buildProgressPanel();
+          buildSettingsPanel();
+        }
+
+        function applySnapshot(data) {
+          snap = data;
+          applyNavLabels();
+          syncCheckinState();
+          syncDrafts();
+          pruneDrafts();
+        }
+
+        // The single source of truth, refetched after every successful write.
+        async function refreshSnapshot() {
+          const res = await api.get('/api/ui/snapshot');
+          if (!res.data || !res.data.onboarded) {
+            showGate('onboarding');
+            return false;
+          }
+          applySnapshot(res.data);
+          buildAllPanels();
+          if (current === 'progress') mountCoach();
+          return true;
+        }
+
+        function startApp() {
+          buildAllPanels();
+          if (appStarted) {
+            render();
+            return;
+          }
+          appStarted = true;
+          resizeCanvas();
+          render();
+          requestAnimationFrame(draw);
+          requestAnimationFrame(cursorLoop);
+          runPreloader();
+        }
+
+        async function enter(me) {
+          if (!me || !me.onboarded) { showGate('onboarding'); return; }
+          const res = await api.get('/api/ui/snapshot');
+          if (!res.data || !res.data.onboarded) { showGate('onboarding'); return; }
+          applySnapshot(res.data);
+          hideGate();
+          startApp();
+        }
+
+        async function boot() {
+          clearLegacyStorage();
+          try {
+            const me = await api.get('/api/ui/me');
+            await enter(me.data);
+          } catch (err) {
+            if (err && err.kind === 'auth') return;   // the gate is already up
+            // No answer at boot: there is no UI to keep, so show sign-in and
+            // say why. The toast has already fired.
+            auth.error = (err && err.error) || NET_MESSAGE;
+            showGate('signin');
+          }
+        }
+
+        boot();
       })();
     </script>
   </body>
