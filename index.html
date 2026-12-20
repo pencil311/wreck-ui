@@ -1830,7 +1830,10 @@
         position: absolute;
         inset: 0;
         display: flex;
-        align-items: center;
+        /* flex-start plus the card's auto margins: centred when it fits, and
+           honouring the top padding when it does not, so a long step never
+           slides up under the theme toggle */
+        align-items: flex-start;
         justify-content: center;
         padding: 84px clamp(18px, 4vw, 28px) clamp(24px, 6vh, 40px);
         overflow-y: auto;
@@ -1838,6 +1841,7 @@
       }
       .gate-card {
         width: min(420px, 100%);
+        margin: auto;
         padding: 26px 24px 22px;
         animation: gate-card-in .4s cubic-bezier(.22, 1, .36, 1) both;
       }
@@ -1977,6 +1981,8 @@
         font-family: inherit;
         text-align: left;
         cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
         transition: border-color .2s ease, background-color .2s ease;
       }
       .setup-tile b {
@@ -2014,6 +2020,7 @@
         font-size: 17px;
         line-height: 1;
         cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
       }
       .setup-step-btn[disabled] { opacity: .35; cursor: default; }
       .setup-value {
@@ -2065,6 +2072,7 @@
         font-size: 13px;
         text-align: left;
         cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
       }
       .setup-sum-row:last-child { border-bottom: 0; }
       .setup-sum-key {
@@ -3045,6 +3053,18 @@
 
           preloaderVideo.addEventListener('ended', finish, { once: true });
           preloaderVideo.addEventListener('error', finish, { once: true });
+
+          // Every source failing is the end of the intro: without this the page
+          // sits on black until the bailout timer, which is a long time to look
+          // at nothing when the answer is already known.
+          const sources = preloaderVideo.querySelectorAll('source');
+          let deadSources = 0;
+          [].forEach.call(sources, function (src) {
+            src.addEventListener('error', function () {
+              deadSources++;
+              if (deadSources >= sources.length) finish();
+            }, { once: true });
+          });
 
           if (preloaderVideo.readyState >= 1) {
             startVideo();
