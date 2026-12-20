@@ -1894,7 +1894,9 @@
         text-transform: uppercase;
         color: var(--card-dim);
       }
-      .gate-field input {
+      .gate-field input,
+      .setup-group input,
+      .setup-group select {
         width: 100%;
         padding: 11px 12px;
         border: 1px solid var(--seg-border);
@@ -1904,8 +1906,11 @@
         font-family: inherit;
         font-size: 16px; /* 16px stops iOS zooming the page on focus */
       }
-      .gate-field input::placeholder { color: var(--card-dim); }
-      .gate-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .gate-field input::placeholder,
+      .setup-group input::placeholder { color: var(--card-dim); }
+      .gate-field input:focus-visible,
+      .setup-group input:focus-visible,
+      .setup-group select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
       .gate-field.has-error input { border-color: #E5484D; }
       .gate-error {
         display: block;
@@ -1934,11 +1939,151 @@
         cursor: pointer;
       }
       .gate-switch[disabled] { opacity: .5; }
+
+      /* SETUP: the onboarding steps, one per card. Tappable tiles rather than
+         dropdowns, so a thumb on a phone has something to aim at. */
+      .setup-bar {
+        height: 2px;
+        margin-top: 10px;
+        background: var(--card-rule);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      .setup-bar i {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+        transition: width .3s cubic-bezier(.22, 1, .36, 1);
+      }
+      .setup-group { margin-top: 18px; }
+      .setup-legend {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 10.5px;
+        letter-spacing: .17em;
+        text-transform: uppercase;
+        color: var(--card-dim);
+      }
+      .setup-tiles { display: grid; gap: 7px; }
+      .setup-tiles.is-split { grid-template-columns: 1fr 1fr; }
+      .setup-tile {
+        display: block;
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--seg-border);
+        border-radius: 3px;
+        background: var(--seg-bg);
+        color: var(--card-ink);
+        font-family: inherit;
+        text-align: left;
+        cursor: pointer;
+        transition: border-color .2s ease, background-color .2s ease;
+      }
+      .setup-tile b {
+        display: block;
+        font-size: 13.5px;
+        font-weight: 500;
+        line-height: 1.3;
+      }
+      .setup-tile span {
+        display: block;
+        margin-top: 2px;
+        font-size: 11.5px;
+        line-height: 1.35;
+        color: var(--card-dim);
+      }
+      .setup-tile.is-on {
+        border-color: var(--accent);
+        background: var(--highlight);
+      }
+      .setup-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .setup-stepper {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .setup-step-btn {
+        width: 34px;
+        height: 34px;
+        flex: 0 0 auto;
+        border: 1px solid var(--seg-border);
+        border-radius: 3px;
+        background: var(--seg-bg);
+        color: var(--card-ink);
+        font-family: inherit;
+        font-size: 17px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .setup-step-btn[disabled] { opacity: .35; cursor: default; }
+      .setup-value {
+        flex: 1 1 auto;
+        text-align: center;
+        font-size: 15px;
+        color: var(--card-ink);
+      }
+      .setup-value small {
+        margin-left: 4px;
+        font-size: 11.5px;
+        color: var(--card-dim);
+      }
+      .setup-note {
+        margin: 16px 0 0;
+        font-size: 11.5px;
+        line-height: 1.45;
+        color: var(--card-dim);
+      }
+      .setup-field-error {
+        display: block;
+        margin-top: 6px;
+        font-size: 12px;
+        color: #E5484D;
+      }
+      .setup-group.has-error input,
+      .setup-group.has-error select { border-color: #E5484D; }
+      .setup-nav {
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+        margin-top: 22px;
+      }
+      .setup-nav .btn-outline { margin: 0; }
+      .setup-nav .btn-accent { flex: 1 1 auto; margin: 0; }
+      .setup-summary { margin-top: 16px; }
+      .setup-sum-row {
+        display: flex;
+        width: 100%;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 9px 0;
+        border: 0;
+        border-bottom: 1px solid var(--card-rule);
+        background: none;
+        color: var(--card-ink);
+        font-family: inherit;
+        font-size: 13px;
+        text-align: left;
+        cursor: pointer;
+      }
+      .setup-sum-row:last-child { border-bottom: 0; }
+      .setup-sum-key {
+        flex: 0 0 auto;
+        font-size: 10.5px;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+        color: var(--card-dim);
+      }
+      .setup-sum-val { text-align: right; }
+      @media (max-width: 420px) {
+        .setup-tiles.is-split { grid-template-columns: 1fr; }
+      }
       @media (prefers-reduced-motion: reduce) {
         .gate-card { animation: none; }
       }
-      /* the custom cursor is parked until the intro finishes, so the gate hands
-         the pointer back to the browser */
+      /* the card hands the pointer back to the browser: the app's own cursor
+         belongs to the planets behind it, not to a form */
+      body.is-gated .custom-cursor { opacity: 0 !important; }
       body.is-gated, body.is-gated a { cursor: auto !important; }
       body.is-gated button { cursor: pointer !important; }
       body.is-gated input { cursor: text !important; }
@@ -2968,6 +3113,7 @@
         const api = {
           get: function (path) { return request('GET', path); },
           post: function (path, body) { return request('POST', path, body || {}); },
+          put: function (path, body) { return request('PUT', path, body || {}); },
           del: function (path) { return request('DELETE', path); }
         };
 
@@ -3191,16 +3337,6 @@
               (reg ? 'I already have an account' : 'Create account') + '</button>';
         }
 
-        function onboardingHtml() {
-          return '' +
-            '<div class="gate-eyebrow">Almost there</div>' +
-            '<h2 class="gate-title">Finish setting up your ' + esc(lexicon('plan', 'plan')) +
-              '<span class="dot">.</span></h2>' +
-            '<p class="gate-sub">WRECK needs a few answers before it can build anything.</p>' +
-            '<button class="btn-outline gate-reload" type="button" id="gate-reload" data-cursor="Check">' +
-              'Check again</button>';
-        }
-
         // Held on the savanna while /api/ui/me is still in the air.
         function loadingHtml() {
           return '<div class="gate-eyebrow">WRECK</div>' +
@@ -3210,7 +3346,7 @@
         function renderGate() {
           gateCardEl.innerHTML =
             gateMode === 'loading' ? loadingHtml() :
-            gateMode === 'onboarding' ? onboardingHtml() :
+            gateMode === 'setup' ? setupHtml() :
             authHtml();
         }
 
@@ -3242,7 +3378,8 @@
         }
         function openSetup() {
           freezeIntroFrame();
-          showGate('onboarding');
+          showGate('setup');
+          if (!setup.loaded) loadSetup();
         }
 
         // Any 401, from any request, lands here: the session is gone, so the
@@ -3255,6 +3392,7 @@
           auth.error = '';
           auth.fields = null;
           auth.values.password = '';
+          resetSetup();
           // While the intro is still playing there is nothing to interrupt: the
           // card goes up when the video lands, and routeFirstScreen decides
           // which one.
@@ -3294,19 +3432,623 @@
           }
         }
 
-        async function recheckOnboarding(btn) {
-          if (!busyOn(btn)) return;
-          try {
-            const me = await api.get('/api/ui/me');
-            if (!me.data || !me.data.onboarded) {
-              toast('Setup is not finished yet.');
-              busyOff(btn);
-              return;
+        /* ---- SETUP: the onboarding steps, one per card ---- */
+        // Every answer WRECK needs before it can build a plan. One step per
+        // card; the draft is saved after each Next so a reload picks up where
+        // it left off.
+        const SETUP_STEPS = [
+          { key: 'goal', title: 'What do you want most?', groups: [
+            { kind: 'tiles', name: 'primaryGoal', summary: 'Goal', options: [
+              ['muscle', 'Build muscle', 'Add size and shape'],
+              ['fat_loss', 'Lose fat', 'Lean out, keep strength'],
+              ['strength', 'Get stronger', 'Move heavier loads'],
+              ['endurance', 'Build endurance', 'Run and last longer'],
+              ['sport', 'Perform in sport', 'Train for a game'],
+              ['health', 'Feel healthy', 'Energy and consistency']
+            ] }
+          ] },
+          { key: 'identity', title: 'Which best describes your training?', groups: [
+            { kind: 'tiles', name: 'identity', summary: 'Training', split: true, options: [
+              ['beginner', 'New to this', ''],
+              ['bodybuilding', 'Bodybuilding', ''],
+              ['strength', 'Strength', ''],
+              ['running', 'Running', ''],
+              ['sports', 'Sport athlete', ''],
+              ['calisthenics', 'Calisthenics', ''],
+              ['hybrid', 'Hybrid', ''],
+              ['general', 'General fitness', '']
+            ] }
+          ] },
+          { key: 'experience', title: 'How long have you trained?', groups: [
+            { kind: 'tiles', name: 'experience', summary: 'Experience', options: [
+              ['new', 'Just starting', 'Under 3 months'],
+              ['returning', 'Coming back', 'Trained before, paused'],
+              ['intermediate', 'Consistent', 'A year or two in'],
+              ['advanced', 'Advanced', 'Many years, know my body']
+            ] }
+          ] },
+          { key: 'availability', title: 'How much time do you have?', groups: [
+            { kind: 'stepper', name: 'daysPerWeek', legend: 'Days a week', summary: 'Days a week',
+              min: 2, max: 6, step: 1, fallback: 4 },
+            { kind: 'stepper', name: 'sessionMinutes', legend: 'Minutes a session', summary: 'Session length',
+              min: 20, max: 90, step: 5, fallback: 60, unit: 'min' },
+            { kind: 'tiles', name: 'travelFrequency', legend: 'How often do you travel?', summary: 'Travel',
+              split: true, options: [
+                ['rare', 'Rarely', ''],
+                ['sometimes', 'Sometimes', ''],
+                ['frequent', 'Often', '']
+              ] }
+          ] },
+          { key: 'equipment', title: 'What do you train with?', groups: [
+            { kind: 'tiles', name: 'equipment', summary: 'Equipment', options: [
+              ['full_gym', 'Full gym', ''],
+              ['home_basic', 'Home, some kit', ''],
+              ['home_minimal', 'Home, minimal', ''],
+              ['bodyweight', 'Bodyweight', ''],
+              ['hotel', 'Hotel / travel', '']
+            ] }
+          ] },
+          { key: 'body', title: 'A little about your body',
+            note: 'Used to estimate your starting nutrition. Private by default.', groups: [
+              { kind: 'tiles', name: 'sex', legend: 'Sex', summary: 'Sex', split: true, options: [
+                ['male', 'Male', ''],
+                ['female', 'Female', ''],
+                ['unspecified', 'Prefer not to say', '']
+              ] },
+              { kind: 'number', name: 'age', legend: 'Age', summary: 'Age', min: 13, max: 90 },
+              { kind: 'number', name: 'heightCm', legend: 'Height (cm)', summary: 'Height',
+                min: 120, max: 230, unit: 'cm' },
+              { kind: 'number', name: 'weightKg', legend: 'Weight (kg)', summary: 'Weight',
+                min: 30, max: 250, unit: 'kg', decimal: true },
+              { kind: 'tiles', name: 'activity', legend: 'Day to day', summary: 'Activity', split: true, options: [
+                ['sedentary', 'Mostly sitting', ''],
+                ['light', 'Lightly active', ''],
+                ['moderate', 'Moderately active', ''],
+                ['high', 'On my feet a lot', '']
+              ] }
+            ] },
+          { key: 'nutrition', title: 'How do you eat?', groups: [
+            { kind: 'tiles', name: 'diet', legend: 'Diet', summary: 'Diet', split: true, options: [
+              ['omnivore', 'Omnivore', ''],
+              ['eggetarian', 'Eggetarian', ''],
+              ['vegetarian', 'Vegetarian', ''],
+              ['vegan', 'Vegan', '']
+            ] },
+            { kind: 'select', name: 'cuisine', legend: 'Cuisine', summary: 'Cuisine', options: [
+              ['no_preference', 'No preference', ''],
+              ['tamil', 'Tamil', ''],
+              ['kerala', 'Kerala', ''],
+              ['karnataka', 'Karnataka', ''],
+              ['andhra_telangana', 'Andhra / Telangana', ''],
+              ['north_indian', 'North Indian', ''],
+              ['gujarati', 'Gujarati', ''],
+              ['punjabi', 'Punjabi', ''],
+              ['bengali', 'Bengali', ''],
+              ['maharashtrian', 'Maharashtrian', '']
+            ] },
+            { kind: 'tiles', name: 'mealSource', legend: 'Where your food comes from', summary: 'Meals',
+              split: true, options: [
+                ['home', 'Home cooked', ''],
+                ['hostel_mess', 'Hostel / mess', ''],
+                ['restaurant', 'Mostly eating out', ''],
+                ['mixed', 'A mix', '']
+              ] },
+            { kind: 'tiles', name: 'budget', legend: 'Food budget', summary: 'Budget', split: true, options: [
+              ['low', 'Tight', ''],
+              ['moderate', 'Moderate', ''],
+              ['flexible', 'Flexible', '']
+            ] }
+          ] },
+          { key: 'recovery', title: 'How is your recovery?', groups: [
+            { kind: 'stepper', name: 'sleepHours', legend: 'Sleep a night', summary: 'Sleep',
+              min: 3, max: 12, step: 0.5, fallback: 7.5, unit: 'h', decimal: true },
+            { kind: 'tiles', name: 'stress', legend: 'Stress', summary: 'Stress', split: true, options: [
+              ['low', 'Low', ''],
+              ['moderate', 'Moderate', ''],
+              ['high', 'High', '']
+            ] }
+          ] },
+          { key: 'coaching', title: 'How much coaching do you want?', groups: [
+            { kind: 'tiles', name: 'coaching', summary: 'Coaching', options: [
+              ['hands_off', 'Hands off', ''],
+              ['balanced', 'Balanced', ''],
+              ['educational', 'Teach me', '']
+            ] }
+          ] }
+        ];
+
+        // One extra step, for the identities that need something more.
+        const SETUP_BRANCHES = {
+          bodybuilding: { key: 'physique', title: 'What should the plan favour?', groups: [
+            { kind: 'tiles', name: 'physiquePriority', summary: 'Priority', split: true, options: [
+              ['balanced', 'Balanced', ''],
+              ['upper', 'Upper body', ''],
+              ['arms', 'Arms', ''],
+              ['back', 'Back', ''],
+              ['lower', 'Legs', '']
+            ] }
+          ] },
+          running: { key: 'running', title: 'What are you running for?', groups: [
+            { kind: 'tiles', name: 'raceDistance', legend: 'Distance', summary: 'Distance',
+              split: true, options: [
+                ['5k', '5K', ''],
+                ['10k', '10K', ''],
+                ['half', 'Half marathon', ''],
+                ['full', 'Marathon', '']
+              ] },
+            { kind: 'number', name: 'weeklyMileageKm', legend: 'Weekly mileage (km)', summary: 'Weekly mileage',
+              min: 0, max: 200, unit: 'km', optional: true }
+          ] },
+          sports: { key: 'sport', title: 'Tell me about your sport', groups: [
+            { kind: 'text', name: 'sport', legend: 'Sport', summary: 'Sport', placeholder: 'e.g. football' },
+            { kind: 'tiles', name: 'sportSeason', legend: 'Where you are in the season', summary: 'Season',
+              split: true, options: [
+                ['off', 'Off-season', ''],
+                ['pre', 'Pre-season', ''],
+                ['in', 'In-season', '']
+              ] }
+          ] },
+          calisthenics: { key: 'skills', title: 'Which skills are you after?', groups: [
+            { kind: 'multi', name: 'targetSkills', legend: 'Pick at least one', summary: 'Skills',
+              split: true, options: [
+                ['Pull-up', 'Pull-up', ''],
+                ['Muscle-up', 'Muscle-up', ''],
+                ['Handstand', 'Handstand', ''],
+                ['Pistol squat', 'Pistol squat', ''],
+                ['L-sit', 'L-sit', ''],
+                ['Front lever', 'Front lever', '']
+              ] }
+          ] }
+        };
+
+        const SETUP_SUMMARY = { key: 'summary', title: 'Does this look right?', groups: [] };
+
+        const setup = {
+          step: 0,
+          answers: {},
+          loaded: false,
+          loadError: '',
+          error: '',
+          fields: null,
+          sending: false
+        };
+        let setupSaveChain = Promise.resolve();
+
+        function setupSteps() {
+          const list = SETUP_STEPS.slice();
+          const branch = SETUP_BRANCHES[setup.answers.identity];
+          if (branch) list.push(branch);
+          list.push(SETUP_SUMMARY);
+          return list;
+        }
+
+        function setupGroups() {
+          const all = [];
+          setupSteps().forEach(function (st) {
+            st.groups.forEach(function (g) { all.push(g); });
+          });
+          return all;
+        }
+
+        function setupGroupByName(name) {
+          const all = setupGroups();
+          for (let i = 0; i < all.length; i++) if (all[i].name === name) return all[i];
+          return null;
+        }
+
+        // Which step an answer lives on, so a server-side field error can send
+        // the user back to it.
+        function setupStepOfField(name) {
+          const steps = setupSteps();
+          for (let i = 0; i < steps.length; i++) {
+            for (let j = 0; j < steps[i].groups.length; j++) {
+              if (steps[i].groups[j].name === name) return i;
             }
-            await enterAfterAuth(me.data);
-          } catch (err) {
-            busyOff(btn);
           }
+          return -1;
+        }
+
+        function setupNumeric(g) {
+          return g.kind === 'stepper' || g.kind === 'number';
+        }
+
+        function setupGroupValid(g) {
+          const v = setup.answers[g.name];
+          if (g.kind === 'multi') return Array.isArray(v) && v.length > 0;
+          if (setupNumeric(g)) {
+            if (v === undefined || v === null || v === '') return !!g.optional;
+            const n = Number(v);
+            return isFinite(n) && n >= g.min && n <= g.max;
+          }
+          if (g.kind === 'text') return !!(v && String(v).trim());
+          if (!v) return false;
+          return g.options.some(function (o) { return o[0] === v; });
+        }
+
+        function setupStepValid(step) {
+          return step.groups.every(setupGroupValid);
+        }
+
+        // Steppers start on a sensible value so the step is answerable with one
+        // tap rather than two; everything else starts empty.
+        function setupSeedDefaults(step) {
+          step.groups.forEach(function (g) {
+            if (g.kind === 'stepper' && setup.answers[g.name] === undefined) {
+              setup.answers[g.name] = g.fallback;
+            }
+          });
+        }
+
+        function setupRound(g, n) {
+          const steps = Math.round((n - g.min) / g.step);
+          const v = g.min + steps * g.step;
+          return Math.min(g.max, Math.max(g.min, g.decimal ? Math.round(v * 10) / 10 : Math.round(v)));
+        }
+
+        function setupNumberText(g, v) {
+          return String(v) + (g.unit ? ' ' + g.unit : '');
+        }
+
+        function setupAnswerText(g) {
+          const v = setup.answers[g.name];
+          if (v === undefined || v === null || v === '') return '\u2014';
+          if (g.kind === 'multi') return (Array.isArray(v) ? v : []).join(', ') || '\u2014';
+          if (setupNumeric(g)) return setupNumberText(g, v);
+          if (g.kind === 'text') return String(v);
+          for (let i = 0; i < g.options.length; i++) if (g.options[i][0] === v) return g.options[i][1];
+          return String(v);
+        }
+
+        function setupTilesHtml(g) {
+          const v = setup.answers[g.name];
+          const multi = g.kind === 'multi';
+          const chosen = multi ? (Array.isArray(v) ? v : []) : null;
+          return '<div class="setup-tiles' + (g.split ? ' is-split' : '') + '"' +
+              ' role="group">' +
+            g.options.map(function (o) {
+              const on = multi ? chosen.indexOf(o[0]) !== -1 : v === o[0];
+              return '<button class="setup-tile' + (on ? ' is-on' : '') + '" type="button"' +
+                  ' data-setup-pick="' + esc(g.name) + '" data-value="' + esc(o[0]) + '"' +
+                  ' aria-pressed="' + (on ? 'true' : 'false') + '" data-cursor="Pick">' +
+                  '<b>' + esc(o[1]) + '</b>' +
+                  (o[2] ? '<span>' + esc(o[2]) + '</span>' : '') +
+                '</button>';
+            }).join('') +
+          '</div>';
+        }
+
+        function setupStepperHtml(g) {
+          const v = setup.answers[g.name];
+          const n = Number(v);
+          const shown = isFinite(n) ? n : g.fallback;
+          return '<div class="setup-stepper">' +
+            '<button class="setup-step-btn" type="button" data-setup-bump="' + esc(g.name) + '"' +
+              ' data-dir="-1" aria-label="Less"' + (shown <= g.min ? ' disabled' : '') +
+              ' data-cursor="Less">\u2212</button>' +
+            '<div class="setup-value" aria-live="polite">' + esc(String(shown)) +
+              (g.unit ? '<small>' + esc(g.unit) + '</small>' : '') + '</div>' +
+            '<button class="setup-step-btn" type="button" data-setup-bump="' + esc(g.name) + '"' +
+              ' data-dir="1" aria-label="More"' + (shown >= g.max ? ' disabled' : '') +
+              ' data-cursor="More">+</button>' +
+          '</div>';
+        }
+
+        function setupNumberHtml(g) {
+          const v = setup.answers[g.name];
+          return '<input type="number" inputmode="' + (g.decimal ? 'decimal' : 'numeric') + '"' +
+            ' data-setup-input="' + esc(g.name) + '"' +
+            ' min="' + g.min + '" max="' + g.max + '"' + (g.decimal ? ' step="0.1"' : '') +
+            ' value="' + esc(v === undefined || v === null ? '' : String(v)) + '"' +
+            ' aria-label="' + esc(g.legend || g.name) + '" />';
+        }
+
+        function setupSelectHtml(g) {
+          const v = setup.answers[g.name];
+          return '<select class="setup-select" data-setup-input="' + esc(g.name) + '"' +
+              ' aria-label="' + esc(g.legend || g.name) + '">' +
+            '<option value=""' + (v ? '' : ' selected') + ' disabled>Choose\u2026</option>' +
+            g.options.map(function (o) {
+              return '<option value="' + esc(o[0]) + '"' + (v === o[0] ? ' selected' : '') + '>' +
+                esc(o[1]) + '</option>';
+            }).join('') +
+          '</select>';
+        }
+
+        function setupTextHtml(g) {
+          const v = setup.answers[g.name];
+          return '<input type="text" data-setup-input="' + esc(g.name) + '"' +
+            ' placeholder="' + esc(g.placeholder || '') + '" autocapitalize="words"' +
+            ' value="' + esc(v === undefined || v === null ? '' : String(v)) + '"' +
+            ' aria-label="' + esc(g.legend || g.name) + '" />';
+        }
+
+        function setupGroupHtml(g, pairOpen) {
+          const err = setup.fields && setup.fields[g.name];
+          let inner;
+          if (g.kind === 'tiles' || g.kind === 'multi') inner = setupTilesHtml(g);
+          else if (g.kind === 'stepper') inner = setupStepperHtml(g);
+          else if (g.kind === 'number') inner = setupNumberHtml(g);
+          else if (g.kind === 'select') inner = setupSelectHtml(g);
+          else inner = setupTextHtml(g);
+          return '<div class="setup-group' + (err ? ' has-error' : '') + '">' +
+            (g.legend ? '<span class="setup-legend">' + esc(g.legend) + '</span>' : '') +
+            inner +
+            (err ? '<span class="setup-field-error">' + esc(err) + '</span>' : '') +
+          '</div>';
+        }
+
+        function setupSummaryHtml() {
+          const steps = setupSteps();
+          let rows = '';
+          steps.forEach(function (st, i) {
+            st.groups.forEach(function (g) {
+              rows += '<button class="setup-sum-row" type="button" data-setup-jump="' + i + '"' +
+                  ' data-cursor="Edit">' +
+                '<span class="setup-sum-key">' + esc(g.summary || g.name) + '</span>' +
+                '<span class="setup-sum-val">' + esc(setupAnswerText(g)) + '</span>' +
+              '</button>';
+            });
+          });
+          return '<div class="setup-summary">' + rows + '</div>';
+        }
+
+        function setupHtml() {
+          if (!setup.loaded) {
+            return '<div class="gate-eyebrow">WRECK</div>' +
+              (setup.loadError
+                ? '<div class="gate-alert" role="alert">' + esc(setup.loadError) + '</div>' +
+                  '<button class="btn-accent is-full" type="button" id="setup-retry"' +
+                    ' data-cursor="Retry">Try again</button>'
+                : '<p class="gate-loading" role="status">Loading\u2026</p>');
+          }
+
+          const steps = setupSteps();
+          const i = Math.min(setup.step, steps.length - 1);
+          const step = steps[i];
+          const last = step.key === 'summary';
+          const pct = Math.round(((i + 1) / steps.length) * 100);
+
+          return '' +
+            '<div class="gate-eyebrow">Step ' + (i + 1) + ' of ' + steps.length + '</div>' +
+            '<div class="setup-bar"><i style="width:' + pct + '%"></i></div>' +
+            '<h2 class="gate-title">' + esc(step.title) + '<span class="dot">.</span></h2>' +
+            (setup.error ? '<div class="gate-alert" role="alert">' + esc(setup.error) + '</div>' : '') +
+            (last
+              ? setupSummaryHtml()
+              : step.groups.map(function (g) { return setupGroupHtml(g); }).join('')) +
+            (step.note ? '<p class="setup-note">' + esc(step.note) + '</p>' : '') +
+            '<div class="setup-nav">' +
+              (i > 0
+                ? '<button class="btn-outline" type="button" id="setup-back"' +
+                    (setup.sending ? ' disabled' : '') + ' data-cursor="Back">Back</button>'
+                : '') +
+              (last
+                ? '<button class="btn-accent" type="button" id="setup-done"' +
+                    (setup.sending ? ' disabled' : '') + ' data-cursor="Build">' +
+                    (setup.sending ? 'One moment\u2026' : 'Build my plan') + '</button>'
+                : '<button class="btn-accent" type="button" id="setup-next"' +
+                    (setupStepValid(step) ? '' : ' disabled') + ' data-cursor="Next">Next</button>') +
+            '</div>';
+        }
+
+        // Keeps draft PUTs in order: step 4 cannot land before step 3.
+        function setupSaveDraft(nextStep) {
+          const body = {};
+          Object.keys(setup.answers).forEach(function (k) { body[k] = setup.answers[k]; });
+          body.step = nextStep;
+          setupSaveChain = setupSaveChain.then(function () {
+            return api.put('/api/ui/onboarding', body).catch(function (err) {
+              if (err && err.kind === 'auth') return;
+              // The answers are still on screen, so this is a note, not a stop.
+              toast('Progress not saved.');
+            });
+          });
+          return setupSaveChain;
+        }
+
+        function setupGoTo(i) {
+          const steps = setupSteps();
+          setup.step = Math.max(0, Math.min(i, steps.length - 1));
+          setup.error = '';
+          setupSeedDefaults(steps[setup.step]);
+          renderGate();
+          gateCardEl.parentNode.scrollTop = 0;
+        }
+
+        function setupNext() {
+          const steps = setupSteps();
+          const step = steps[Math.min(setup.step, steps.length - 1)];
+          if (!setupStepValid(step)) return;
+          setup.fields = null;
+          setupSaveDraft(Math.min(setup.step + 1, setupSteps().length - 1));
+          setupGoTo(setup.step + 1);
+        }
+
+        function setupClearFieldError(name) {
+          if (!setup.fields || !setup.fields[name]) return;
+          delete setup.fields[name];
+          const el = gateCardEl.querySelector('[data-setup-pick="' + name + '"], ' +
+            '[data-setup-bump="' + name + '"], [data-setup-input="' + name + '"]');
+          const wrap = el && el.closest('.setup-group');
+          if (!wrap) return;
+          wrap.classList.remove('has-error');
+          const msg = wrap.querySelector('.setup-field-error');
+          if (msg) msg.remove();
+        }
+
+        function setupSyncNext() {
+          const next = gateCardEl.querySelector('#setup-next');
+          if (!next) return;
+          const steps = setupSteps();
+          next.disabled = !setupStepValid(steps[Math.min(setup.step, steps.length - 1)]);
+        }
+
+        // A step can hold several groups, so answering one patches just that
+        // group: redrawing the card would throw away the caret and the scroll
+        // position on the longer steps.
+        function setupPatchGroup(name) {
+          const g = setupGroupByName(name);
+          if (!g) return;
+          const v = setup.answers[name];
+          if (g.kind === 'tiles' || g.kind === 'multi') {
+            const chosen = g.kind === 'multi' ? (Array.isArray(v) ? v : []) : null;
+            [].forEach.call(gateCardEl.querySelectorAll('[data-setup-pick="' + name + '"]'),
+              function (btn) {
+                const on = chosen
+                  ? chosen.indexOf(btn.getAttribute('data-value')) !== -1
+                  : v === btn.getAttribute('data-value');
+                btn.classList.toggle('is-on', on);
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+              });
+          } else if (g.kind === 'stepper') {
+            const n = Number(v);
+            const shown = isFinite(n) ? n : g.fallback;
+            const anchor = gateCardEl.querySelector('[data-setup-bump="' + name + '"]');
+            const box = anchor && anchor.parentNode;
+            if (box) {
+              const out = box.querySelector('.setup-value');
+              if (out) {
+                out.innerHTML = esc(String(shown)) +
+                  (g.unit ? '<small>' + esc(g.unit) + '</small>' : '');
+              }
+              [].forEach.call(box.querySelectorAll('[data-setup-bump]'), function (btn) {
+                btn.disabled = Number(btn.getAttribute('data-dir')) < 0
+                  ? shown <= g.min : shown >= g.max;
+              });
+            }
+          }
+          setupClearFieldError(name);
+          setupSyncNext();
+        }
+
+        function setupSetValue(name, value) {
+          const g = setupGroupByName(name);
+          if (!g) return;
+          if (g.kind === 'multi') {
+            const list = Array.isArray(setup.answers[name]) ? setup.answers[name].slice() : [];
+            const at = list.indexOf(value);
+            if (at === -1) list.push(value); else list.splice(at, 1);
+            setup.answers[name] = list;
+          } else {
+            setup.answers[name] = value;
+          }
+          setup.error = '';
+          // Identity is the one answer that changes the shape of what follows:
+          // it decides whether there is a branch step, and so how many there
+          // are. That one redraws.
+          if (name === 'identity') { renderGate(); return; }
+          setupPatchGroup(name);
+        }
+
+        async function setupComplete(btn) {
+          if (setup.sending) return;
+          setup.sending = true;
+          setup.error = '';
+          setup.fields = null;
+          renderGate();
+
+          const profile = {};
+          setupGroups().forEach(function (g) {
+            const v = setup.answers[g.name];
+            if (v === undefined || v === null || v === '') return;
+            profile[g.name] = v;
+          });
+          profile.dislikes = [];
+
+          try {
+            await api.post('/api/ui/onboarding/complete', profile);
+          } catch (err) {
+            setup.sending = false;
+            if (err && err.kind === 'auth') return;
+            setup.error = (err && err.error) || NET_MESSAGE;
+            setup.fields = (err && err.fields) || null;
+            // Land on the first step that has something wrong with it.
+            let target = -1;
+            if (setup.fields) {
+              Object.keys(setup.fields).forEach(function (k) {
+                const at = setupStepOfField(k);
+                if (at !== -1 && (target === -1 || at < target)) target = at;
+              });
+            }
+            if (target !== -1) setupGoTo(target); else renderGate();
+            return;
+          }
+
+          await openReveal();   // the plan card, then the transition into Home
+        }
+
+        // Setup is done: the snapshot is built now so Home is ready behind the
+        // transition, and the plan card goes up over the savanna.
+        async function openReveal() {
+          let res;
+          try {
+            res = await api.get('/api/ui/snapshot');
+          } catch (err) {
+            setup.sending = false;
+            if (err && err.kind === 'auth') return;
+            setup.error = (err && err.error) || NET_MESSAGE;
+            renderGate();
+            return;
+          }
+          if (!res.data || !res.data.onboarded) {
+            setup.sending = false;
+            setup.error = 'That did not take. Try again.';
+            renderGate();
+            return;
+          }
+          setup.sending = false;
+          enterHome(res.data);
+        }
+
+        // Numbers come back from the draft as numbers; anything the steps do not
+        // know about is dropped rather than echoed back on complete.
+        function setupAdoptDraft(draft) {
+          const answers = {};
+          setupGroups().forEach(function (g) {
+            const v = draft[g.name];
+            if (v === undefined || v === null || v === '') return;
+            if (setupNumeric(g)) {
+              const n = Number(v);
+              if (isFinite(n)) answers[g.name] = n;
+            } else if (g.kind === 'multi') {
+              if (Array.isArray(v)) answers[g.name] = v.slice();
+            } else {
+              answers[g.name] = v;
+            }
+          });
+          return answers;
+        }
+
+        async function loadSetup() {
+          setup.loadError = '';
+          try {
+            const res = await api.get('/api/ui/onboarding');
+            const data = res.data || {};
+            const draft = data.draft || {};
+            // Identity decides whether there is a branch step at all, so it goes
+            // in first: without it the branch answers would not be adopted.
+            setup.answers = { identity: draft.identity };
+            setup.answers = setupAdoptDraft(draft);
+            const steps = setupSteps();
+            const at = Number(data.step);
+            setup.step = isFinite(at) ? Math.max(0, Math.min(at, steps.length - 1)) : 0;
+            setupSeedDefaults(steps[setup.step]);
+            setup.loaded = true;
+          } catch (err) {
+            if (err && err.kind === 'auth') return;
+            setup.loadError = (err && err.error) || NET_MESSAGE;
+          }
+          if (gateMode === 'setup') renderGate();
+        }
+
+        function resetSetup() {
+          setup.step = 0;
+          setup.answers = {};
+          setup.loaded = false;
+          setup.loadError = '';
+          setup.error = '';
+          setup.fields = null;
+          setup.sending = false;
         }
 
         gateEl.addEventListener('input', function (e) {
@@ -3324,6 +4066,31 @@
           }
         });
 
+        // Setup's own inputs: numbers, the cuisine select and the sport field.
+        gateEl.addEventListener('input', function (e) {
+          const name = e.target.getAttribute && e.target.getAttribute('data-setup-input');
+          if (!name) return;
+          const g = setupGroupByName(name);
+          if (!g) return;
+          const raw = e.target.value;
+          if (setupNumeric(g)) {
+            const n = Number(raw);
+            setup.answers[name] = raw === '' || !isFinite(n) ? '' : n;
+          } else {
+            setup.answers[name] = raw;
+          }
+          setupClearFieldError(name);
+          // Only the Next button's state depends on a keystroke, so the card is
+          // left alone and the caret with it.
+          setupSyncNext();
+        });
+
+        gateEl.addEventListener('change', function (e) {
+          const name = e.target.getAttribute && e.target.getAttribute('data-setup-input');
+          if (!name || e.target.tagName !== 'SELECT') return;
+          setupSetValue(name, e.target.value);
+        });
+
         gateEl.addEventListener('click', function (e) {
           if (e.target.closest('#gate-switch')) {
             auth.mode = auth.mode === 'register' ? 'signin' : 'register';
@@ -3334,8 +4101,30 @@
             if (first) first.focus();
             return;
           }
-          const reload = e.target.closest('#gate-reload');
-          if (reload) recheckOnboarding(reload);
+
+          const pick = e.target.closest('[data-setup-pick]');
+          if (pick) { setupSetValue(pick.getAttribute('data-setup-pick'), pick.getAttribute('data-value')); return; }
+
+          const bump = e.target.closest('[data-setup-bump]');
+          if (bump) {
+            const g = setupGroupByName(bump.getAttribute('data-setup-bump'));
+            if (!g) return;
+            const now = Number(setup.answers[g.name]);
+            const from = isFinite(now) ? now : g.fallback;
+            setup.answers[g.name] = setupRound(g, from + g.step * Number(bump.getAttribute('data-dir')));
+            setup.error = '';
+            setupPatchGroup(g.name);
+            return;
+          }
+
+          const jump = e.target.closest('[data-setup-jump]');
+          if (jump) { setupGoTo(Number(jump.getAttribute('data-setup-jump'))); return; }
+
+          if (e.target.closest('#setup-next')) { setupNext(); return; }
+          if (e.target.closest('#setup-back')) { setupGoTo(setup.step - 1); return; }
+          if (e.target.closest('#setup-retry')) { renderGate(); loadSetup(); return; }
+          const done = e.target.closest('#setup-done');
+          if (done) setupComplete(done);
         });
 
         gateEl.addEventListener('submit', function (e) {
@@ -5121,6 +5910,7 @@
           auth.values.email = '';
           auth.values.password = '';
           auth.values.displayName = '';
+          resetSetup();
           showGate('signin');
           const first = gateCardEl.querySelector('input');
           if (first) first.focus();
