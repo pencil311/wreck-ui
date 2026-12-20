@@ -1786,29 +1786,36 @@
       }
 
       /* RESPONSIVE */
-      /* GATE: sign-in and the setup prompt. Same glass card, same type and
-         accent as the panels; it only has to sit above the experience. */
+      /* GATE: the floating card the first run holds on — sign in, setup, the
+         plan reveal. Same glass card, same type and accent as the panels.
+         It has no backdrop of its own: on the first run it floats over the
+         savanna the intro landed on, with only a soft scrim behind it. When it
+         goes up over a running app instead (a 401 mid-session, or signing out)
+         .is-over-app gives it an opaque backdrop, so the previous screen is
+         not left on show behind it. */
       .gate {
         position: fixed;
         inset: 0;
         z-index: 30;
-        background: var(--page-bg);
       }
       .gate[hidden] { display: none; }
-      .gate-bg {
+      .gate.is-over-app { background: var(--page-bg); }
+      /* dark in the dark theme, light in the light one: what the card needs to
+         stay readable over a sunset photograph differs between them. */
+      .gate-scrim {
         position: absolute;
         inset: 0;
-        background: url('/assets/home-night.png') center / cover no-repeat;
+        background: radial-gradient(58% 56% at 50% 50%,
+          rgba(4, 8, 10, .66) 0%, rgba(4, 8, 10, .5) 46%, rgba(4, 8, 10, 0) 80%);
       }
-      :root[data-theme="light"] .gate-bg {
-        background-image: url('/assets/home-day.png');
+      :root[data-theme="light"] .gate-scrim {
+        background: radial-gradient(58% 56% at 50% 50%,
+          rgba(223, 230, 239, .84) 0%, rgba(223, 230, 239, .6) 46%, rgba(223, 230, 239, 0) 80%);
       }
-      .gate-shade {
-        position: absolute;
-        inset: 0;
+      .gate.is-over-app .gate-scrim {
         background: linear-gradient(180deg, rgba(4, 8, 10, .42), rgba(4, 8, 10, .74));
       }
-      :root[data-theme="light"] .gate-shade {
+      :root[data-theme="light"] .gate.is-over-app .gate-scrim {
         background: linear-gradient(180deg, rgba(223, 230, 239, .3), rgba(223, 230, 239, .66));
       }
       .gate-theme {
@@ -1823,7 +1830,10 @@
         position: absolute;
         inset: 0;
         display: flex;
-        align-items: center;
+        /* flex-start plus the card's auto margins: centred when it fits, and
+           honouring the top padding when it does not, so a long step never
+           slides up under the theme toggle */
+        align-items: flex-start;
         justify-content: center;
         padding: 84px clamp(18px, 4vw, 28px) clamp(24px, 6vh, 40px);
         overflow-y: auto;
@@ -1831,7 +1841,19 @@
       }
       .gate-card {
         width: min(420px, 100%);
+        margin: auto;
         padding: 26px 24px 22px;
+        animation: gate-card-in .4s cubic-bezier(.22, 1, .36, 1) both;
+      }
+      @keyframes gate-card-in {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: none; }
+      }
+      .gate-loading {
+        margin: 0;
+        font-size: 13.5px;
+        letter-spacing: .02em;
+        color: var(--card-dim);
       }
       .gate-eyebrow {
         font-size: 11px;
@@ -1876,7 +1898,9 @@
         text-transform: uppercase;
         color: var(--card-dim);
       }
-      .gate-field input {
+      .gate-field input,
+      .setup-group input,
+      .setup-group select {
         width: 100%;
         padding: 11px 12px;
         border: 1px solid var(--seg-border);
@@ -1886,8 +1910,11 @@
         font-family: inherit;
         font-size: 16px; /* 16px stops iOS zooming the page on focus */
       }
-      .gate-field input::placeholder { color: var(--card-dim); }
-      .gate-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .gate-field input::placeholder,
+      .setup-group input::placeholder { color: var(--card-dim); }
+      .gate-field input:focus-visible,
+      .setup-group input:focus-visible,
+      .setup-group select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
       .gate-field.has-error input { border-color: #E5484D; }
       .gate-error {
         display: block;
@@ -1901,12 +1928,6 @@
         color: var(--card-dim);
       }
       .gate-form .btn-accent { margin-top: 4px; }
-      .gate-cta {
-        display: block;
-        margin-top: 20px;
-        text-align: center;
-        text-decoration: none;
-      }
       .gate-reload { margin-top: 12px; width: 100%; }
       .gate-switch {
         margin-top: 16px;
@@ -1922,8 +1943,227 @@
         cursor: pointer;
       }
       .gate-switch[disabled] { opacity: .5; }
-      /* the custom cursor is parked until the intro finishes, so the gate hands
-         the pointer back to the browser */
+
+      /* SETUP: the onboarding steps, one per card. Tappable tiles rather than
+         dropdowns, so a thumb on a phone has something to aim at. */
+      .setup-bar {
+        height: 2px;
+        margin-top: 10px;
+        background: var(--card-rule);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      .setup-bar i {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+        transition: width .3s cubic-bezier(.22, 1, .36, 1);
+      }
+      .setup-group { margin-top: 18px; }
+      .setup-legend {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 10.5px;
+        letter-spacing: .17em;
+        text-transform: uppercase;
+        color: var(--card-dim);
+      }
+      .setup-tiles { display: grid; gap: 7px; }
+      .setup-tiles.is-split { grid-template-columns: 1fr 1fr; }
+      .setup-tile {
+        display: block;
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--seg-border);
+        border-radius: 3px;
+        background: var(--seg-bg);
+        color: var(--card-ink);
+        font-family: inherit;
+        text-align: left;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        transition: border-color .2s ease, background-color .2s ease;
+      }
+      .setup-tile b {
+        display: block;
+        font-size: 13.5px;
+        font-weight: 500;
+        line-height: 1.3;
+      }
+      .setup-tile span {
+        display: block;
+        margin-top: 2px;
+        font-size: 11.5px;
+        line-height: 1.35;
+        color: var(--card-dim);
+      }
+      .setup-tile.is-on {
+        border-color: var(--accent);
+        background: var(--highlight);
+      }
+      .setup-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .setup-stepper {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .setup-step-btn {
+        width: 34px;
+        height: 34px;
+        flex: 0 0 auto;
+        border: 1px solid var(--seg-border);
+        border-radius: 3px;
+        background: var(--seg-bg);
+        color: var(--card-ink);
+        font-family: inherit;
+        font-size: 17px;
+        line-height: 1;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .setup-step-btn[disabled] { opacity: .35; cursor: default; }
+      .setup-value {
+        flex: 1 1 auto;
+        text-align: center;
+        font-size: 15px;
+        color: var(--card-ink);
+      }
+      .setup-value small {
+        margin-left: 4px;
+        font-size: 11.5px;
+        color: var(--card-dim);
+      }
+      .setup-note {
+        margin: 16px 0 0;
+        font-size: 11.5px;
+        line-height: 1.45;
+        color: var(--card-dim);
+      }
+      .setup-field-error {
+        display: block;
+        margin-top: 6px;
+        font-size: 12px;
+        color: #E5484D;
+      }
+      .setup-group.has-error input,
+      .setup-group.has-error select { border-color: #E5484D; }
+      .setup-nav {
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+        margin-top: 22px;
+      }
+      .setup-nav .btn-outline { margin: 0; }
+      .setup-nav .btn-accent { flex: 1 1 auto; margin: 0; }
+      .setup-summary { margin-top: 16px; }
+      .setup-sum-row {
+        display: flex;
+        width: 100%;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 9px 0;
+        border: 0;
+        border-bottom: 1px solid var(--card-rule);
+        background: none;
+        color: var(--card-ink);
+        font-family: inherit;
+        font-size: 13px;
+        text-align: left;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .setup-sum-row:last-child { border-bottom: 0; }
+      .setup-sum-key {
+        flex: 0 0 auto;
+        font-size: 10.5px;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+        color: var(--card-dim);
+      }
+      .setup-sum-val { text-align: right; }
+      @media (max-width: 420px) {
+        .setup-tiles.is-split { grid-template-columns: 1fr; }
+      }
+
+      /* REVEAL: what WRECK built, before the house window opens on it */
+      .reveal-chip {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 4px 9px;
+        border: 1px solid var(--accent);
+        border-radius: 999px;
+        color: var(--accent);
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+      }
+      .reveal-program {
+        margin: 14px 0 0;
+        font-size: 15px;
+        line-height: 1.4;
+        color: var(--card-ink);
+      }
+      .reveal-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 16px;
+        padding: 14px 0;
+        border-top: 1px solid var(--card-rule);
+        border-bottom: 1px solid var(--card-rule);
+      }
+      .reveal-stat b {
+        display: block;
+        font-family: Aalto, 'Arial Narrow', sans-serif;
+        font-size: 24px;
+        font-weight: 400;
+        line-height: 1;
+        color: var(--card-ink);
+      }
+      .reveal-stat span {
+        display: block;
+        margin-top: 5px;
+        font-size: 10.5px;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+        line-height: 1.3;
+        color: var(--card-dim);
+      }
+      .reveal-why {
+        margin: 18px 0 8px;
+        font-size: 10.5px;
+        letter-spacing: .17em;
+        text-transform: uppercase;
+        color: var(--card-dim);
+      }
+      .reveal-list { margin: 0; padding: 0; list-style: none; }
+      .reveal-list li {
+        position: relative;
+        padding-left: 14px;
+        margin-bottom: 6px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--card-ink);
+      }
+      .reveal-list li::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 8px;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .gate-card { animation: none; }
+      }
+      /* the card hands the pointer back to the browser: the app's own cursor
+         belongs to the planets behind it, not to a form */
+      body.is-gated .custom-cursor { opacity: 0 !important; }
       body.is-gated, body.is-gated a { cursor: auto !important; }
       body.is-gated button { cursor: pointer !important; }
       body.is-gated input { cursor: text !important; }
@@ -2123,10 +2363,16 @@
           </div>
         </div>
       </div>
-      <!-- The only remote asset left: the Earth clip the intro preloader plays.
-           Its src stays inline so the fetch starts during parse, as it did before. -->
+      <!-- The intro clip the preloader plays: Earth, then the zoom down to the
+           savanna. It ships with the app now; the old CloudFront copy is the
+           fallback the browser falls back to by itself if the local file is
+           missing or will not decode. Both stay inline so the fetch starts
+           during parse, as it did before. -->
       <div class="preloader" id="preloader" aria-label="Loading">
-        <video id="preloader-video" src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/fc3ded42-e845-41f3-a830-5cab512d79cd.mp4" muted playsinline preload="auto"></video>
+        <video id="preloader-video" muted playsinline preload="auto">
+          <source src="/assets/intro-savanna.mp4" type="video/mp4" />
+          <source src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/fc3ded42-e845-41f3-a830-5cab512d79cd.mp4" type="video/mp4" />
+        </video>
         <div class="preloader-shade"></div>
       </div>
       <div class="preloader-count" id="preloader-count" aria-live="polite">
@@ -2184,8 +2430,7 @@
     <!-- The gate: sign-in, and the "finish setting up" card. It sits above the
          experience, so it carries its own copy of the theme toggle. -->
     <div class="gate" id="gate" hidden>
-      <div class="gate-bg" aria-hidden="true"></div>
-      <div class="gate-shade" aria-hidden="true"></div>
+      <div class="gate-scrim" aria-hidden="true"></div>
       <button class="theme-toggle gate-theme" id="gate-theme" type="button" role="switch" aria-label="Dark mode" data-cursor="Toggle">
         <span class="theme-knob" aria-hidden="true"></span>
         <span class="theme-icons" aria-hidden="true">
@@ -2669,21 +2914,31 @@
         // Lands the intro on Home with the same move every other arrival uses:
         // freeze the last Earth frame, open the portal at centre on the clay house,
         // expand it to full screen, then hand over to the real background.
+        // Paints the video's current frame across the scene canvas, which is what
+        // the portal transition opens over. The first-run hold calls it to keep
+        // the savanna on screen once the video element steps aside, and
+        // startExperience calls it again at the current size.
+        function freezeIntroFrame(force) {
+          if (hasFrozenScene && !force) return;
+          if (!preloaderVideo.videoWidth) return;
+          const d = Math.min(window.devicePixelRatio || 1, 2);
+          sceneCanvas.width = window.innerWidth * d;
+          sceneCanvas.height = window.innerHeight * d;
+          sceneCtx.setTransform(d, 0, 0, d, 0, 0);
+          sceneCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          drawCover(sceneCtx, preloaderVideo);
+          hasFrozenScene = true;
+        }
+
         async function startExperience() {
           const arrival = states.mercury.arrival;
           busy = true;
 
           try {
-            // 1. hold the Earth frame on canvas BEFORE the preloader fades
-            if (preloaderVideo.videoWidth) {
-              const d = Math.min(window.devicePixelRatio || 1, 2);
-              sceneCanvas.width = window.innerWidth * d;
-              sceneCanvas.height = window.innerHeight * d;
-              sceneCtx.setTransform(d, 0, 0, d, 0, 0);
-              sceneCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-              drawCover(sceneCtx, preloaderVideo);
-              hasFrozenScene = true;
-            }
+            // 1. hold the savanna frame on canvas BEFORE the preloader fades.
+            // It is redrawn here even when the first-run hold already froze it,
+            // so a window resize during the hold cannot leave it stretched.
+            freezeIntroFrame(true);
 
             // 2. the window shows the clay house for the current theme
             if (portalImage.getAttribute('src') !== arrival.src) portalImage.src = arrival.src;
@@ -2765,10 +3020,10 @@
             preloaderValEl.textContent = '100';
             preloaderCountEl.classList.add('is-leaving');
             document.body.classList.add('preload-complete');
-            startExperience();
             setTimeout(function() {
               preloaderCountEl.remove();
             }, 750);
+            onIntroEnded();
           }
 
           function onProgress() {
@@ -2798,6 +3053,18 @@
 
           preloaderVideo.addEventListener('ended', finish, { once: true });
           preloaderVideo.addEventListener('error', finish, { once: true });
+
+          // Every source failing is the end of the intro: without this the page
+          // sits on black until the bailout timer, which is a long time to look
+          // at nothing when the answer is already known.
+          const sources = preloaderVideo.querySelectorAll('source');
+          let deadSources = 0;
+          [].forEach.call(sources, function (src) {
+            src.addEventListener('error', function () {
+              deadSources++;
+              if (deadSources >= sources.length) finish();
+            }, { once: true });
+          });
 
           if (preloaderVideo.readyState >= 1) {
             startVideo();
@@ -2938,6 +3205,7 @@
         const api = {
           get: function (path) { return request('GET', path); },
           post: function (path, body) { return request('POST', path, body || {}); },
+          put: function (path, body) { return request('PUT', path, body || {}); },
           del: function (path) { return request('DELETE', path); }
         };
 
@@ -3113,12 +3381,7 @@
         function reportWrite(err) {
           if (err && err.kind === 'request' && err.error) toast(err.error);
         }
-        /* ---- GATE: sign in, or finish setting up ---- */
-        // The one absolute URL in this file. WRECK's onboarding is a page on the
-        // backend, not an API call, so it cannot be a relative link from here;
-        // every /api/* request stays same-origin.
-        const ONBOARDING_URL = 'https://wreck-alpha.vercel.app/app/onboarding';
-
+        /* ---- GATE: the floating card — sign in, setup, the plan reveal ---- */
         const gateEl = document.getElementById('gate');
         const gateCardEl = document.getElementById('gate-card');
 
@@ -3166,27 +3429,35 @@
               (reg ? 'I already have an account' : 'Create account') + '</button>';
         }
 
-        function onboardingHtml() {
-          return '' +
-            '<div class="gate-eyebrow">Almost there</div>' +
-            '<h2 class="gate-title">Finish setting up your ' + esc(lexicon('plan', 'plan')) +
-              '<span class="dot">.</span></h2>' +
-            '<p class="gate-sub">WRECK needs a few answers before it can build anything. ' +
-              'Setup opens in a new tab \u2014 sign in there with the same account, then come back.</p>' +
-            '<a class="btn-accent is-full gate-cta" href="' + ONBOARDING_URL +
-              '" target="_blank" rel="noopener noreferrer" data-cursor="Open">Open setup \u2192</a>' +
-            '<button class="btn-outline gate-reload" type="button" id="gate-reload" data-cursor="Reload">' +
-              'I\u2019ve finished, reload</button>';
+        // Held on the savanna while /api/ui/me is still in the air.
+        function loadingHtml() {
+          return '<div class="gate-eyebrow">WRECK</div>' +
+            '<p class="gate-loading" role="status">Loading\u2026</p>';
         }
 
         function renderGate() {
-          gateCardEl.innerHTML = gateMode === 'onboarding' ? onboardingHtml() : authHtml();
+          gateCardEl.innerHTML =
+            gateMode === 'loading' ? loadingHtml() :
+            gateMode === 'setup' ? setupHtml() :
+            gateMode === 'reveal' ? revealHtml() :
+            authHtml();
         }
 
         function showGate(mode) {
+          const fresh = gateMode !== mode;
           gateMode = mode;
+          // Over a running app the card needs a backdrop; on the first run it
+          // must not have one, or it would hide the savanna behind it.
+          gateEl.classList.toggle('is-over-app',
+            document.body.classList.contains('intro-ready'));
           gateEl.hidden = false;
           document.body.classList.add('is-gated');
+          if (fresh) {
+            // replay the entrance for a card that is genuinely a new one
+            gateCardEl.style.animation = 'none';
+            void gateCardEl.offsetWidth;
+            gateCardEl.style.animation = '';
+          }
           renderGate();
         }
         function hideGate() {
@@ -3194,6 +3465,21 @@
           gateEl.hidden = true;
           gateCardEl.innerHTML = '';
           document.body.classList.remove('is-gated');
+        }
+
+        // The two ways the first-run card goes up, both over the frozen savanna.
+        function openSignIn(message) {
+          auth.mode = 'signin';
+          auth.busy = false;
+          auth.fields = null;
+          auth.error = message || '';
+          freezeIntroFrame();
+          showGate('signin');
+        }
+        function openSetup() {
+          freezeIntroFrame();
+          showGate('setup');
+          if (!setup.loaded) loadSetup();
         }
 
         // Any 401, from any request, lands here: the session is gone, so the
@@ -3206,6 +3492,11 @@
           auth.error = '';
           auth.fields = null;
           auth.values.password = '';
+          resetSetup();
+          // While the intro is still playing there is nothing to interrupt: the
+          // card goes up when the video lands, and routeFirstScreen decides
+          // which one.
+          if (!introEnded) return;
           showGate('signin');
         }
 
@@ -3228,7 +3519,7 @@
             auth.busy = false;
             auth.values.password = '';
             const me = await api.get('/api/ui/me');
-            await enter(me.data);
+            await enterAfterAuth(me.data);
           } catch (err) {
             auth.busy = false;
             if (err && err.kind === 'auth') return;   // the gate reset itself
@@ -3241,19 +3532,658 @@
           }
         }
 
-        async function recheckOnboarding(btn) {
-          if (!busyOn(btn)) return;
-          try {
-            const me = await api.get('/api/ui/me');
-            if (!me.data || !me.data.onboarded) {
-              toast('Setup is not finished yet.');
-              busyOff(btn);
-              return;
+        /* ---- SETUP: the onboarding steps, one per card ---- */
+        // Every answer WRECK needs before it can build a plan. One step per
+        // card; the draft is saved after each Next so a reload picks up where
+        // it left off.
+        const SETUP_STEPS = [
+          { key: 'goal', title: 'What do you want most?', groups: [
+            { kind: 'tiles', name: 'primaryGoal', summary: 'Goal', options: [
+              ['muscle', 'Build muscle', 'Add size and shape'],
+              ['fat_loss', 'Lose fat', 'Lean out, keep strength'],
+              ['strength', 'Get stronger', 'Move heavier loads'],
+              ['endurance', 'Build endurance', 'Run and last longer'],
+              ['sport', 'Perform in sport', 'Train for a game'],
+              ['health', 'Feel healthy', 'Energy and consistency']
+            ] }
+          ] },
+          { key: 'identity', title: 'Which best describes your training?', groups: [
+            { kind: 'tiles', name: 'identity', summary: 'Training', split: true, options: [
+              ['beginner', 'New to this', ''],
+              ['bodybuilding', 'Bodybuilding', ''],
+              ['strength', 'Strength', ''],
+              ['running', 'Running', ''],
+              ['sports', 'Sport athlete', ''],
+              ['calisthenics', 'Calisthenics', ''],
+              ['hybrid', 'Hybrid', ''],
+              ['general', 'General fitness', '']
+            ] }
+          ] },
+          { key: 'experience', title: 'How long have you trained?', groups: [
+            { kind: 'tiles', name: 'experience', summary: 'Experience', options: [
+              ['new', 'Just starting', 'Under 3 months'],
+              ['returning', 'Coming back', 'Trained before, paused'],
+              ['intermediate', 'Consistent', 'A year or two in'],
+              ['advanced', 'Advanced', 'Many years, know my body']
+            ] }
+          ] },
+          { key: 'availability', title: 'How much time do you have?', groups: [
+            { kind: 'stepper', name: 'daysPerWeek', legend: 'Days a week', summary: 'Days a week',
+              min: 2, max: 6, step: 1, fallback: 4 },
+            { kind: 'stepper', name: 'sessionMinutes', legend: 'Minutes a session', summary: 'Session length',
+              min: 20, max: 90, step: 5, fallback: 60, unit: 'min' },
+            { kind: 'tiles', name: 'travelFrequency', legend: 'How often do you travel?', summary: 'Travel',
+              split: true, options: [
+                ['rare', 'Rarely', ''],
+                ['sometimes', 'Sometimes', ''],
+                ['frequent', 'Often', '']
+              ] }
+          ] },
+          { key: 'equipment', title: 'What do you train with?', groups: [
+            { kind: 'tiles', name: 'equipment', summary: 'Equipment', options: [
+              ['full_gym', 'Full gym', ''],
+              ['home_basic', 'Home, some kit', ''],
+              ['home_minimal', 'Home, minimal', ''],
+              ['bodyweight', 'Bodyweight', ''],
+              ['hotel', 'Hotel / travel', '']
+            ] }
+          ] },
+          { key: 'body', title: 'A little about your body',
+            note: 'Used to estimate your starting nutrition. Private by default.', groups: [
+              { kind: 'tiles', name: 'sex', legend: 'Sex', summary: 'Sex', split: true, options: [
+                ['male', 'Male', ''],
+                ['female', 'Female', ''],
+                ['unspecified', 'Prefer not to say', '']
+              ] },
+              { kind: 'number', name: 'age', legend: 'Age', summary: 'Age', min: 13, max: 90 },
+              { kind: 'number', name: 'heightCm', legend: 'Height (cm)', summary: 'Height',
+                min: 120, max: 230, unit: 'cm' },
+              { kind: 'number', name: 'weightKg', legend: 'Weight (kg)', summary: 'Weight',
+                min: 30, max: 250, unit: 'kg', decimal: true },
+              { kind: 'tiles', name: 'activity', legend: 'Day to day', summary: 'Activity', split: true, options: [
+                ['sedentary', 'Mostly sitting', ''],
+                ['light', 'Lightly active', ''],
+                ['moderate', 'Moderately active', ''],
+                ['high', 'On my feet a lot', '']
+              ] }
+            ] },
+          { key: 'nutrition', title: 'How do you eat?', groups: [
+            { kind: 'tiles', name: 'diet', legend: 'Diet', summary: 'Diet', split: true, options: [
+              ['omnivore', 'Omnivore', ''],
+              ['eggetarian', 'Eggetarian', ''],
+              ['vegetarian', 'Vegetarian', ''],
+              ['vegan', 'Vegan', '']
+            ] },
+            { kind: 'select', name: 'cuisine', legend: 'Cuisine', summary: 'Cuisine', options: [
+              ['no_preference', 'No preference', ''],
+              ['tamil', 'Tamil', ''],
+              ['kerala', 'Kerala', ''],
+              ['karnataka', 'Karnataka', ''],
+              ['andhra_telangana', 'Andhra / Telangana', ''],
+              ['north_indian', 'North Indian', ''],
+              ['gujarati', 'Gujarati', ''],
+              ['punjabi', 'Punjabi', ''],
+              ['bengali', 'Bengali', ''],
+              ['maharashtrian', 'Maharashtrian', '']
+            ] },
+            { kind: 'tiles', name: 'mealSource', legend: 'Where your food comes from', summary: 'Meals',
+              split: true, options: [
+                ['home', 'Home cooked', ''],
+                ['hostel_mess', 'Hostel / mess', ''],
+                ['restaurant', 'Mostly eating out', ''],
+                ['mixed', 'A mix', '']
+              ] },
+            { kind: 'tiles', name: 'budget', legend: 'Food budget', summary: 'Budget', split: true, options: [
+              ['low', 'Tight', ''],
+              ['moderate', 'Moderate', ''],
+              ['flexible', 'Flexible', '']
+            ] }
+          ] },
+          { key: 'recovery', title: 'How is your recovery?', groups: [
+            { kind: 'stepper', name: 'sleepHours', legend: 'Sleep a night', summary: 'Sleep',
+              min: 3, max: 12, step: 0.5, fallback: 7.5, unit: 'h', decimal: true },
+            { kind: 'tiles', name: 'stress', legend: 'Stress', summary: 'Stress', split: true, options: [
+              ['low', 'Low', ''],
+              ['moderate', 'Moderate', ''],
+              ['high', 'High', '']
+            ] }
+          ] },
+          { key: 'coaching', title: 'How much coaching do you want?', groups: [
+            { kind: 'tiles', name: 'coaching', summary: 'Coaching', options: [
+              ['hands_off', 'Hands off', ''],
+              ['balanced', 'Balanced', ''],
+              ['educational', 'Teach me', '']
+            ] }
+          ] }
+        ];
+
+        // One extra step, for the identities that need something more.
+        const SETUP_BRANCHES = {
+          bodybuilding: { key: 'physique', title: 'What should the plan favour?', groups: [
+            { kind: 'tiles', name: 'physiquePriority', summary: 'Priority', split: true, options: [
+              ['balanced', 'Balanced', ''],
+              ['upper', 'Upper body', ''],
+              ['arms', 'Arms', ''],
+              ['back', 'Back', ''],
+              ['lower', 'Legs', '']
+            ] }
+          ] },
+          running: { key: 'running', title: 'What are you running for?', groups: [
+            { kind: 'tiles', name: 'raceDistance', legend: 'Distance', summary: 'Distance',
+              split: true, options: [
+                ['5k', '5K', ''],
+                ['10k', '10K', ''],
+                ['half', 'Half marathon', ''],
+                ['full', 'Marathon', '']
+              ] },
+            { kind: 'number', name: 'weeklyMileageKm', legend: 'Weekly mileage (km)', summary: 'Weekly mileage',
+              min: 0, max: 200, unit: 'km', optional: true }
+          ] },
+          sports: { key: 'sport', title: 'Tell me about your sport', groups: [
+            { kind: 'text', name: 'sport', legend: 'Sport', summary: 'Sport', placeholder: 'e.g. football' },
+            { kind: 'tiles', name: 'sportSeason', legend: 'Where you are in the season', summary: 'Season',
+              split: true, options: [
+                ['off', 'Off-season', ''],
+                ['pre', 'Pre-season', ''],
+                ['in', 'In-season', '']
+              ] }
+          ] },
+          calisthenics: { key: 'skills', title: 'Which skills are you after?', groups: [
+            { kind: 'multi', name: 'targetSkills', legend: 'Pick at least one', summary: 'Skills',
+              split: true, options: [
+                ['Pull-up', 'Pull-up', ''],
+                ['Muscle-up', 'Muscle-up', ''],
+                ['Handstand', 'Handstand', ''],
+                ['Pistol squat', 'Pistol squat', ''],
+                ['L-sit', 'L-sit', ''],
+                ['Front lever', 'Front lever', '']
+              ] }
+          ] }
+        };
+
+        const SETUP_SUMMARY = { key: 'summary', title: 'Does this look right?', groups: [] };
+
+        const setup = {
+          step: 0,
+          answers: {},
+          loaded: false,
+          loadError: '',
+          error: '',
+          fields: null,
+          sending: false
+        };
+        let setupSaveChain = Promise.resolve();
+
+        function setupSteps() {
+          const list = SETUP_STEPS.slice();
+          const branch = SETUP_BRANCHES[setup.answers.identity];
+          if (branch) list.push(branch);
+          list.push(SETUP_SUMMARY);
+          return list;
+        }
+
+        function setupGroups() {
+          const all = [];
+          setupSteps().forEach(function (st) {
+            st.groups.forEach(function (g) { all.push(g); });
+          });
+          return all;
+        }
+
+        function setupGroupByName(name) {
+          const all = setupGroups();
+          for (let i = 0; i < all.length; i++) if (all[i].name === name) return all[i];
+          return null;
+        }
+
+        // Which step an answer lives on, so a server-side field error can send
+        // the user back to it.
+        function setupStepOfField(name) {
+          const steps = setupSteps();
+          for (let i = 0; i < steps.length; i++) {
+            for (let j = 0; j < steps[i].groups.length; j++) {
+              if (steps[i].groups[j].name === name) return i;
             }
-            await enter(me.data);
-          } catch (err) {
-            busyOff(btn);
           }
+          return -1;
+        }
+
+        function setupNumeric(g) {
+          return g.kind === 'stepper' || g.kind === 'number';
+        }
+
+        function setupGroupValid(g) {
+          const v = setup.answers[g.name];
+          if (g.kind === 'multi') return Array.isArray(v) && v.length > 0;
+          if (setupNumeric(g)) {
+            if (v === undefined || v === null || v === '') return !!g.optional;
+            const n = Number(v);
+            return isFinite(n) && n >= g.min && n <= g.max;
+          }
+          if (g.kind === 'text') return !!(v && String(v).trim());
+          if (!v) return false;
+          return g.options.some(function (o) { return o[0] === v; });
+        }
+
+        function setupStepValid(step) {
+          return step.groups.every(setupGroupValid);
+        }
+
+        // Steppers start on a sensible value so the step is answerable with one
+        // tap rather than two; everything else starts empty.
+        function setupSeedDefaults(step) {
+          step.groups.forEach(function (g) {
+            if (g.kind === 'stepper' && setup.answers[g.name] === undefined) {
+              setup.answers[g.name] = g.fallback;
+            }
+          });
+        }
+
+        function setupRound(g, n) {
+          const steps = Math.round((n - g.min) / g.step);
+          const v = g.min + steps * g.step;
+          return Math.min(g.max, Math.max(g.min, g.decimal ? Math.round(v * 10) / 10 : Math.round(v)));
+        }
+
+        function setupNumberText(g, v) {
+          return String(v) + (g.unit ? ' ' + g.unit : '');
+        }
+
+        function setupAnswerText(g) {
+          const v = setup.answers[g.name];
+          if (v === undefined || v === null || v === '') return '\u2014';
+          if (g.kind === 'multi') return (Array.isArray(v) ? v : []).join(', ') || '\u2014';
+          if (setupNumeric(g)) return setupNumberText(g, v);
+          if (g.kind === 'text') return String(v);
+          for (let i = 0; i < g.options.length; i++) if (g.options[i][0] === v) return g.options[i][1];
+          return String(v);
+        }
+
+        function setupTilesHtml(g) {
+          const v = setup.answers[g.name];
+          const multi = g.kind === 'multi';
+          const chosen = multi ? (Array.isArray(v) ? v : []) : null;
+          return '<div class="setup-tiles' + (g.split ? ' is-split' : '') + '"' +
+              ' role="group">' +
+            g.options.map(function (o) {
+              const on = multi ? chosen.indexOf(o[0]) !== -1 : v === o[0];
+              return '<button class="setup-tile' + (on ? ' is-on' : '') + '" type="button"' +
+                  ' data-setup-pick="' + esc(g.name) + '" data-value="' + esc(o[0]) + '"' +
+                  ' aria-pressed="' + (on ? 'true' : 'false') + '" data-cursor="Pick">' +
+                  '<b>' + esc(o[1]) + '</b>' +
+                  (o[2] ? '<span>' + esc(o[2]) + '</span>' : '') +
+                '</button>';
+            }).join('') +
+          '</div>';
+        }
+
+        function setupStepperHtml(g) {
+          const v = setup.answers[g.name];
+          const n = Number(v);
+          const shown = isFinite(n) ? n : g.fallback;
+          return '<div class="setup-stepper">' +
+            '<button class="setup-step-btn" type="button" data-setup-bump="' + esc(g.name) + '"' +
+              ' data-dir="-1" aria-label="Less"' + (shown <= g.min ? ' disabled' : '') +
+              ' data-cursor="Less">\u2212</button>' +
+            '<div class="setup-value" aria-live="polite">' + esc(String(shown)) +
+              (g.unit ? '<small>' + esc(g.unit) + '</small>' : '') + '</div>' +
+            '<button class="setup-step-btn" type="button" data-setup-bump="' + esc(g.name) + '"' +
+              ' data-dir="1" aria-label="More"' + (shown >= g.max ? ' disabled' : '') +
+              ' data-cursor="More">+</button>' +
+          '</div>';
+        }
+
+        function setupNumberHtml(g) {
+          const v = setup.answers[g.name];
+          return '<input type="number" inputmode="' + (g.decimal ? 'decimal' : 'numeric') + '"' +
+            ' data-setup-input="' + esc(g.name) + '"' +
+            ' min="' + g.min + '" max="' + g.max + '"' + (g.decimal ? ' step="0.1"' : '') +
+            ' value="' + esc(v === undefined || v === null ? '' : String(v)) + '"' +
+            ' aria-label="' + esc(g.legend || g.name) + '" />';
+        }
+
+        function setupSelectHtml(g) {
+          const v = setup.answers[g.name];
+          return '<select class="setup-select" data-setup-input="' + esc(g.name) + '"' +
+              ' aria-label="' + esc(g.legend || g.name) + '">' +
+            '<option value=""' + (v ? '' : ' selected') + ' disabled>Choose\u2026</option>' +
+            g.options.map(function (o) {
+              return '<option value="' + esc(o[0]) + '"' + (v === o[0] ? ' selected' : '') + '>' +
+                esc(o[1]) + '</option>';
+            }).join('') +
+          '</select>';
+        }
+
+        function setupTextHtml(g) {
+          const v = setup.answers[g.name];
+          return '<input type="text" data-setup-input="' + esc(g.name) + '"' +
+            ' placeholder="' + esc(g.placeholder || '') + '" autocapitalize="words"' +
+            ' value="' + esc(v === undefined || v === null ? '' : String(v)) + '"' +
+            ' aria-label="' + esc(g.legend || g.name) + '" />';
+        }
+
+        function setupGroupHtml(g, pairOpen) {
+          const err = setup.fields && setup.fields[g.name];
+          let inner;
+          if (g.kind === 'tiles' || g.kind === 'multi') inner = setupTilesHtml(g);
+          else if (g.kind === 'stepper') inner = setupStepperHtml(g);
+          else if (g.kind === 'number') inner = setupNumberHtml(g);
+          else if (g.kind === 'select') inner = setupSelectHtml(g);
+          else inner = setupTextHtml(g);
+          return '<div class="setup-group' + (err ? ' has-error' : '') + '">' +
+            (g.legend ? '<span class="setup-legend">' + esc(g.legend) + '</span>' : '') +
+            inner +
+            (err ? '<span class="setup-field-error">' + esc(err) + '</span>' : '') +
+          '</div>';
+        }
+
+        function setupSummaryHtml() {
+          const steps = setupSteps();
+          let rows = '';
+          steps.forEach(function (st, i) {
+            st.groups.forEach(function (g) {
+              rows += '<button class="setup-sum-row" type="button" data-setup-jump="' + i + '"' +
+                  ' data-cursor="Edit">' +
+                '<span class="setup-sum-key">' + esc(g.summary || g.name) + '</span>' +
+                '<span class="setup-sum-val">' + esc(setupAnswerText(g)) + '</span>' +
+              '</button>';
+            });
+          });
+          return '<div class="setup-summary">' + rows + '</div>';
+        }
+
+        function setupHtml() {
+          if (!setup.loaded) {
+            return '<div class="gate-eyebrow">WRECK</div>' +
+              (setup.loadError
+                ? '<div class="gate-alert" role="alert">' + esc(setup.loadError) + '</div>' +
+                  '<button class="btn-accent is-full" type="button" id="setup-retry"' +
+                    ' data-cursor="Retry">Try again</button>'
+                : '<p class="gate-loading" role="status">Loading\u2026</p>');
+          }
+
+          const steps = setupSteps();
+          const i = Math.min(setup.step, steps.length - 1);
+          const step = steps[i];
+          const last = step.key === 'summary';
+          const pct = Math.round(((i + 1) / steps.length) * 100);
+
+          return '' +
+            '<div class="gate-eyebrow">Step ' + (i + 1) + ' of ' + steps.length + '</div>' +
+            '<div class="setup-bar"><i style="width:' + pct + '%"></i></div>' +
+            '<h2 class="gate-title">' + esc(step.title) + '<span class="dot">.</span></h2>' +
+            (setup.error ? '<div class="gate-alert" role="alert">' + esc(setup.error) + '</div>' : '') +
+            (last
+              ? setupSummaryHtml()
+              : step.groups.map(function (g) { return setupGroupHtml(g); }).join('')) +
+            (step.note ? '<p class="setup-note">' + esc(step.note) + '</p>' : '') +
+            '<div class="setup-nav">' +
+              (i > 0
+                ? '<button class="btn-outline" type="button" id="setup-back"' +
+                    (setup.sending ? ' disabled' : '') + ' data-cursor="Back">Back</button>'
+                : '') +
+              (last
+                ? '<button class="btn-accent" type="button" id="setup-done"' +
+                    (setup.sending ? ' disabled' : '') + ' data-cursor="Build">' +
+                    (setup.sending ? 'One moment\u2026' : 'Build my plan') + '</button>'
+                : '<button class="btn-accent" type="button" id="setup-next"' +
+                    (setupStepValid(step) ? '' : ' disabled') + ' data-cursor="Next">Next</button>') +
+            '</div>';
+        }
+
+        // Keeps draft PUTs in order: step 4 cannot land before step 3.
+        function setupSaveDraft(nextStep) {
+          const body = {};
+          Object.keys(setup.answers).forEach(function (k) { body[k] = setup.answers[k]; });
+          body.step = nextStep;
+          setupSaveChain = setupSaveChain.then(function () {
+            return api.put('/api/ui/onboarding', body).catch(function (err) {
+              if (err && err.kind === 'auth') return;
+              // The answers are still on screen, so this is a note, not a stop.
+              toast('Progress not saved.');
+            });
+          });
+          return setupSaveChain;
+        }
+
+        function setupGoTo(i) {
+          const steps = setupSteps();
+          setup.step = Math.max(0, Math.min(i, steps.length - 1));
+          setup.error = '';
+          setupSeedDefaults(steps[setup.step]);
+          renderGate();
+          gateCardEl.parentNode.scrollTop = 0;
+        }
+
+        function setupNext() {
+          const steps = setupSteps();
+          const step = steps[Math.min(setup.step, steps.length - 1)];
+          if (!setupStepValid(step)) return;
+          setup.fields = null;
+          setupSaveDraft(Math.min(setup.step + 1, setupSteps().length - 1));
+          setupGoTo(setup.step + 1);
+        }
+
+        function setupClearFieldError(name) {
+          if (!setup.fields || !setup.fields[name]) return;
+          delete setup.fields[name];
+          const el = gateCardEl.querySelector('[data-setup-pick="' + name + '"], ' +
+            '[data-setup-bump="' + name + '"], [data-setup-input="' + name + '"]');
+          const wrap = el && el.closest('.setup-group');
+          if (!wrap) return;
+          wrap.classList.remove('has-error');
+          const msg = wrap.querySelector('.setup-field-error');
+          if (msg) msg.remove();
+        }
+
+        function setupSyncNext() {
+          const next = gateCardEl.querySelector('#setup-next');
+          if (!next) return;
+          const steps = setupSteps();
+          next.disabled = !setupStepValid(steps[Math.min(setup.step, steps.length - 1)]);
+        }
+
+        // A step can hold several groups, so answering one patches just that
+        // group: redrawing the card would throw away the caret and the scroll
+        // position on the longer steps.
+        function setupPatchGroup(name) {
+          const g = setupGroupByName(name);
+          if (!g) return;
+          const v = setup.answers[name];
+          if (g.kind === 'tiles' || g.kind === 'multi') {
+            const chosen = g.kind === 'multi' ? (Array.isArray(v) ? v : []) : null;
+            [].forEach.call(gateCardEl.querySelectorAll('[data-setup-pick="' + name + '"]'),
+              function (btn) {
+                const on = chosen
+                  ? chosen.indexOf(btn.getAttribute('data-value')) !== -1
+                  : v === btn.getAttribute('data-value');
+                btn.classList.toggle('is-on', on);
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+              });
+          } else if (g.kind === 'stepper') {
+            const n = Number(v);
+            const shown = isFinite(n) ? n : g.fallback;
+            const anchor = gateCardEl.querySelector('[data-setup-bump="' + name + '"]');
+            const box = anchor && anchor.parentNode;
+            if (box) {
+              const out = box.querySelector('.setup-value');
+              if (out) {
+                out.innerHTML = esc(String(shown)) +
+                  (g.unit ? '<small>' + esc(g.unit) + '</small>' : '');
+              }
+              [].forEach.call(box.querySelectorAll('[data-setup-bump]'), function (btn) {
+                btn.disabled = Number(btn.getAttribute('data-dir')) < 0
+                  ? shown <= g.min : shown >= g.max;
+              });
+            }
+          }
+          setupClearFieldError(name);
+          setupSyncNext();
+        }
+
+        function setupSetValue(name, value) {
+          const g = setupGroupByName(name);
+          if (!g) return;
+          if (g.kind === 'multi') {
+            const list = Array.isArray(setup.answers[name]) ? setup.answers[name].slice() : [];
+            const at = list.indexOf(value);
+            if (at === -1) list.push(value); else list.splice(at, 1);
+            setup.answers[name] = list;
+          } else {
+            setup.answers[name] = value;
+          }
+          setup.error = '';
+          // Identity is the one answer that changes the shape of what follows:
+          // it decides whether there is a branch step, and so how many there
+          // are. That one redraws.
+          if (name === 'identity') { renderGate(); return; }
+          setupPatchGroup(name);
+        }
+
+        async function setupComplete(btn) {
+          if (setup.sending) return;
+          setup.sending = true;
+          setup.error = '';
+          setup.fields = null;
+          renderGate();
+
+          const profile = {};
+          setupGroups().forEach(function (g) {
+            const v = setup.answers[g.name];
+            if (v === undefined || v === null || v === '') return;
+            profile[g.name] = v;
+          });
+          profile.dislikes = [];
+
+          try {
+            await api.post('/api/ui/onboarding/complete', profile);
+          } catch (err) {
+            setup.sending = false;
+            if (err && err.kind === 'auth') return;
+            setup.error = (err && err.error) || NET_MESSAGE;
+            setup.fields = (err && err.fields) || null;
+            // Land on the first step that has something wrong with it.
+            let target = -1;
+            if (setup.fields) {
+              Object.keys(setup.fields).forEach(function (k) {
+                const at = setupStepOfField(k);
+                if (at !== -1 && (target === -1 || at < target)) target = at;
+              });
+            }
+            if (target !== -1) setupGoTo(target); else renderGate();
+            return;
+          }
+
+          await openReveal();   // the plan card, then the transition into Home
+        }
+
+        // What WRECK built, read back before the house window opens on it.
+        function revealHtml() {
+          const mode = (snap && snap.mode) || {};
+          const prog = (snap && snap.program) || {};
+          const tg = targets();
+          const why = Array.isArray(mode.rationale) ? mode.rationale : [];
+          const days = num(prog.daysPerWeek);
+          const kcal = num(tg.calories);
+          const protein = num(tg.proteinG);
+
+          return '' +
+            '<div class="gate-eyebrow">Your plan</div>' +
+            '<h2 class="gate-title">' + esc(mode.identityLine || 'Your plan is ready') +
+              '<span class="dot">.</span></h2>' +
+            (mode.label ? '<div class="reveal-chip">' + esc(mode.label) + '</div>' : '') +
+            (prog.title ? '<p class="reveal-program">' + esc(prog.title) + '</p>' : '') +
+            '<div class="reveal-stats">' +
+              '<div class="reveal-stat"><b>' + esc(String(days)) + '</b>' +
+                '<span>sessions a week</span></div>' +
+              '<div class="reveal-stat"><b>' + esc(String(kcal)) + '</b>' +
+                '<span>kcal a day</span></div>' +
+              '<div class="reveal-stat"><b>' + esc(String(protein)) + '</b>' +
+                '<span>g protein</span></div>' +
+            '</div>' +
+            (why.length
+              ? '<div class="reveal-why">Why</div><ul class="reveal-list">' +
+                  why.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') +
+                '</ul>'
+              : '') +
+            '<button class="btn-accent is-full" type="button" id="reveal-go" data-cursor="Go">' +
+              'Let\u2019s go</button>';
+        }
+
+        // Setup is done: the snapshot is fetched and the panels built now, so
+        // Home is ready behind the transition the moment they tap through.
+        async function openReveal() {
+          let res;
+          try {
+            res = await api.get('/api/ui/snapshot');
+          } catch (err) {
+            setup.sending = false;
+            if (err && err.kind === 'auth') return;
+            setup.error = (err && err.error) || NET_MESSAGE;
+            renderGate();
+            return;
+          }
+          if (!res.data || !res.data.onboarded) {
+            setup.sending = false;
+            setup.error = 'That did not take. Try again.';
+            renderGate();
+            return;
+          }
+          setup.sending = false;
+          applySnapshot(res.data);
+          startApp();
+          showGate('reveal');
+        }
+
+        // Numbers come back from the draft as numbers; anything the steps do not
+        // know about is dropped rather than echoed back on complete.
+        function setupAdoptDraft(draft) {
+          const answers = {};
+          setupGroups().forEach(function (g) {
+            const v = draft[g.name];
+            if (v === undefined || v === null || v === '') return;
+            if (setupNumeric(g)) {
+              const n = Number(v);
+              if (isFinite(n)) answers[g.name] = n;
+            } else if (g.kind === 'multi') {
+              if (Array.isArray(v)) answers[g.name] = v.slice();
+            } else {
+              answers[g.name] = v;
+            }
+          });
+          return answers;
+        }
+
+        async function loadSetup() {
+          setup.loadError = '';
+          try {
+            const res = await api.get('/api/ui/onboarding');
+            const data = res.data || {};
+            const draft = data.draft || {};
+            // Identity decides whether there is a branch step at all, so it goes
+            // in first: without it the branch answers would not be adopted.
+            setup.answers = { identity: draft.identity };
+            setup.answers = setupAdoptDraft(draft);
+            const steps = setupSteps();
+            const at = Number(data.step);
+            setup.step = isFinite(at) ? Math.max(0, Math.min(at, steps.length - 1)) : 0;
+            setupSeedDefaults(steps[setup.step]);
+            setup.loaded = true;
+          } catch (err) {
+            if (err && err.kind === 'auth') return;
+            setup.loadError = (err && err.error) || NET_MESSAGE;
+          }
+          if (gateMode === 'setup') renderGate();
+        }
+
+        function resetSetup() {
+          setup.step = 0;
+          setup.answers = {};
+          setup.loaded = false;
+          setup.loadError = '';
+          setup.error = '';
+          setup.fields = null;
+          setup.sending = false;
         }
 
         gateEl.addEventListener('input', function (e) {
@@ -3271,6 +4201,31 @@
           }
         });
 
+        // Setup's own inputs: numbers, the cuisine select and the sport field.
+        gateEl.addEventListener('input', function (e) {
+          const name = e.target.getAttribute && e.target.getAttribute('data-setup-input');
+          if (!name) return;
+          const g = setupGroupByName(name);
+          if (!g) return;
+          const raw = e.target.value;
+          if (setupNumeric(g)) {
+            const n = Number(raw);
+            setup.answers[name] = raw === '' || !isFinite(n) ? '' : n;
+          } else {
+            setup.answers[name] = raw;
+          }
+          setupClearFieldError(name);
+          // Only the Next button's state depends on a keystroke, so the card is
+          // left alone and the caret with it.
+          setupSyncNext();
+        });
+
+        gateEl.addEventListener('change', function (e) {
+          const name = e.target.getAttribute && e.target.getAttribute('data-setup-input');
+          if (!name || e.target.tagName !== 'SELECT') return;
+          setupSetValue(name, e.target.value);
+        });
+
         gateEl.addEventListener('click', function (e) {
           if (e.target.closest('#gate-switch')) {
             auth.mode = auth.mode === 'register' ? 'signin' : 'register';
@@ -3281,8 +4236,36 @@
             if (first) first.focus();
             return;
           }
-          const reload = e.target.closest('#gate-reload');
-          if (reload) recheckOnboarding(reload);
+
+          const pick = e.target.closest('[data-setup-pick]');
+          if (pick) { setupSetValue(pick.getAttribute('data-setup-pick'), pick.getAttribute('data-value')); return; }
+
+          const bump = e.target.closest('[data-setup-bump]');
+          if (bump) {
+            const g = setupGroupByName(bump.getAttribute('data-setup-bump'));
+            if (!g) return;
+            const now = Number(setup.answers[g.name]);
+            const from = isFinite(now) ? now : g.fallback;
+            setup.answers[g.name] = setupRound(g, from + g.step * Number(bump.getAttribute('data-dir')));
+            setup.error = '';
+            setupPatchGroup(g.name);
+            return;
+          }
+
+          const jump = e.target.closest('[data-setup-jump]');
+          if (jump) { setupGoTo(Number(jump.getAttribute('data-setup-jump'))); return; }
+
+          if (e.target.closest('#reveal-go')) {
+            hideGate();
+            if (!document.body.classList.contains('intro-ready')) startExperience();
+            return;
+          }
+
+          if (e.target.closest('#setup-next')) { setupNext(); return; }
+          if (e.target.closest('#setup-back')) { setupGoTo(setup.step - 1); return; }
+          if (e.target.closest('#setup-retry')) { renderGate(); loadSetup(); return; }
+          const done = e.target.closest('#setup-done');
+          if (done) setupComplete(done);
         });
 
         gateEl.addEventListener('submit', function (e) {
@@ -5068,6 +6051,7 @@
           auth.values.email = '';
           auth.values.password = '';
           auth.values.displayName = '';
+          resetSetup();
           showGate('signin');
           const first = gateCardEl.querySelector('input');
           if (first) first.focus();
@@ -5234,11 +6218,18 @@
         seedNightLife();
 
         /* 12. BOOT ORDER */
-        // /api/ui/me decides what the first screen is: a 401 shows sign-in, an
-        // account that has not finished setup shows the setup card, and anyone
-        // else gets the snapshot, the intro video and the planets, for the
-        // server's today.
+        // The intro plays for everyone, immediately: /api/ui/me runs beside it
+        // rather than in front of it, so nothing waits on the network before the
+        // counter starts. When the video lands on the savanna, that answer picks
+        // the first screen — a signed-in, onboarded account flows straight into
+        // the house-window transition as it always did, and anyone else holds on
+        // the savanna with the floating card over it.
         let appStarted = false;
+        let introEnded = false;
+        let firstScreenDone = false;
+        let mePromise = null;
+        let meResult = null;
+        let snapPromise = null;
 
         function buildAllPanels() {
           buildPanel();
@@ -5260,7 +6251,7 @@
         async function refreshSnapshot() {
           const res = await api.get('/api/ui/snapshot');
           if (!res.data || !res.data.onboarded) {
-            showGate('onboarding');
+            openSetup();
             return false;
           }
           applySnapshot(res.data);
@@ -5280,30 +6271,112 @@
           render();
           requestAnimationFrame(draw);
           requestAnimationFrame(cursorLoop);
-          runPreloader();
         }
 
-        async function enter(me) {
-          if (!me || !me.onboarded) { showGate('onboarding'); return; }
-          const res = await api.get('/api/ui/snapshot');
-          if (!res.data || !res.data.onboarded) { showGate('onboarding'); return; }
-          applySnapshot(res.data);
-          hideGate();
+        // Lands on Home from wherever the card left off: the frozen savanna frame
+        // on the first run, or straight back to the app if the card had gone up
+        // over a session that was already running.
+        function enterHome(data) {
+          applySnapshot(data);
           startApp();
+          hideGate();
+          if (!document.body.classList.contains('intro-ready')) startExperience();
         }
 
-        async function boot() {
-          clearLegacyStorage();
+        // Signing in from the card: onboarded accounts go through, the rest get
+        // setup. Reached from the first run and from a 401 mid-session alike.
+        async function enterAfterAuth(me) {
+          if (!me || !me.onboarded) { openSetup(); return; }
+          let res;
           try {
-            const me = await api.get('/api/ui/me');
-            await enter(me.data);
+            res = await api.get('/api/ui/snapshot');
           } catch (err) {
-            if (err && err.kind === 'auth') return;   // the gate is already up
-            // No answer at boot: there is no UI to keep, so show sign-in and
-            // say why. The toast has already fired.
+            if (err && err.kind === 'auth') return;   // the card reset itself
             auth.error = (err && err.error) || NET_MESSAGE;
-            showGate('signin');
+            renderGate();
+            return;
           }
+          if (!res.data || !res.data.onboarded) { openSetup(); return; }
+          enterHome(res.data);
+        }
+
+        // The video has ended (or errored, or the bailout timer fired).
+        function onIntroEnded() {
+          if (introEnded) return;
+          introEnded = true;
+          routeFirstScreen();
+        }
+
+        // Waits for a request with the savanna held behind a quiet “Loading…”.
+        // The card only goes up if the wait is long enough to notice, so the
+        // common case — the answer already in hand, fetched while the video
+        // played — flows on with nothing flashing in between.
+        function waitOnSavanna(promise) {
+          const timer = setTimeout(function () {
+            freezeIntroFrame();
+            showGate('loading');
+          }, 250);
+          return promise.then(function (v) {
+            clearTimeout(timer);
+            return v;
+          }, function (err) {
+            clearTimeout(timer);
+            throw err;
+          });
+        }
+
+        async function routeFirstScreen() {
+          if (firstScreenDone) return;
+          firstScreenDone = true;
+
+          const res = meResult || await waitOnSavanna(mePromise);
+          const me = res.ok ? res.me : null;
+
+          if (!me) {
+            const err = res.err;
+            openSignIn(err && err.kind === 'auth' ? '' : ((err && err.error) || NET_MESSAGE));
+            return;
+          }
+          if (!me.onboarded) { openSetup(); return; }
+
+          // Prefetched the moment /api/ui/me came back onboarded, so by now it is
+          // almost always in hand already.
+          let snapRes;
+          try {
+            snapRes = await waitOnSavanna(snapPromise || api.get('/api/ui/snapshot'));
+          } catch (err) {
+            openSignIn(err && err.kind === 'auth' ? '' : ((err && err.error) || NET_MESSAGE));
+            return;
+          }
+          if (!snapRes.data || !snapRes.data.onboarded) { openSetup(); return; }
+          enterHome(snapRes.data);
+        }
+
+        function boot() {
+          clearLegacyStorage();
+
+          // Canvas layers and loops first, then the video: both run with no
+          // snapshot, and the chrome stays hidden until the intro lands.
+          startApp();
+          runPreloader();
+
+          mePromise = api.get('/api/ui/me').then(function (res) {
+            const me = res.data;
+            // Start the snapshot now rather than after the video, so a returning
+            // account's Home is ready the moment the intro ends.
+            if (me && me.onboarded) {
+              snapPromise = api.get('/api/ui/snapshot');
+              snapPromise.catch(function () {});   // awaited later; no loose rejection
+            }
+            return { ok: true, me: me };
+          }, function (err) {
+            return { ok: false, err: err };
+          });
+
+          mePromise.then(function (res) {
+            meResult = res;
+            if (introEnded) routeFirstScreen();
+          });
         }
 
         boot();
