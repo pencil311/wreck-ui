@@ -2123,10 +2123,16 @@
           </div>
         </div>
       </div>
-      <!-- The only remote asset left: the Earth clip the intro preloader plays.
-           Its src stays inline so the fetch starts during parse, as it did before. -->
+      <!-- The intro clip the preloader plays: Earth, then the zoom down to the
+           savanna. It ships with the app now; the old CloudFront copy is the
+           fallback the browser falls back to by itself if the local file is
+           missing or will not decode. Both stay inline so the fetch starts
+           during parse, as it did before. -->
       <div class="preloader" id="preloader" aria-label="Loading">
-        <video id="preloader-video" src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/fc3ded42-e845-41f3-a830-5cab512d79cd.mp4" muted playsinline preload="auto"></video>
+        <video id="preloader-video" muted playsinline preload="auto">
+          <source src="/assets/intro-savanna.mp4" type="video/mp4" />
+          <source src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/fc3ded42-e845-41f3-a830-5cab512d79cd.mp4" type="video/mp4" />
+        </video>
         <div class="preloader-shade"></div>
       </div>
       <div class="preloader-count" id="preloader-count" aria-live="polite">
