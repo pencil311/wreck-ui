@@ -1786,29 +1786,36 @@
       }
 
       /* RESPONSIVE */
-      /* GATE: sign-in and the setup prompt. Same glass card, same type and
-         accent as the panels; it only has to sit above the experience. */
+      /* GATE: the floating card the first run holds on — sign in, setup, the
+         plan reveal. Same glass card, same type and accent as the panels.
+         It has no backdrop of its own: on the first run it floats over the
+         savanna the intro landed on, with only a soft scrim behind it. When it
+         goes up over a running app instead (a 401 mid-session, or signing out)
+         .is-over-app gives it an opaque backdrop, so the previous screen is
+         not left on show behind it. */
       .gate {
         position: fixed;
         inset: 0;
         z-index: 30;
-        background: var(--page-bg);
       }
       .gate[hidden] { display: none; }
-      .gate-bg {
+      .gate.is-over-app { background: var(--page-bg); }
+      /* dark in the dark theme, light in the light one: what the card needs to
+         stay readable over a sunset photograph differs between them. */
+      .gate-scrim {
         position: absolute;
         inset: 0;
-        background: url('/assets/home-night.png') center / cover no-repeat;
+        background: radial-gradient(58% 56% at 50% 50%,
+          rgba(4, 8, 10, .66) 0%, rgba(4, 8, 10, .5) 46%, rgba(4, 8, 10, 0) 80%);
       }
-      :root[data-theme="light"] .gate-bg {
-        background-image: url('/assets/home-day.png');
+      :root[data-theme="light"] .gate-scrim {
+        background: radial-gradient(58% 56% at 50% 50%,
+          rgba(223, 230, 239, .84) 0%, rgba(223, 230, 239, .6) 46%, rgba(223, 230, 239, 0) 80%);
       }
-      .gate-shade {
-        position: absolute;
-        inset: 0;
+      .gate.is-over-app .gate-scrim {
         background: linear-gradient(180deg, rgba(4, 8, 10, .42), rgba(4, 8, 10, .74));
       }
-      :root[data-theme="light"] .gate-shade {
+      :root[data-theme="light"] .gate.is-over-app .gate-scrim {
         background: linear-gradient(180deg, rgba(223, 230, 239, .3), rgba(223, 230, 239, .66));
       }
       .gate-theme {
@@ -1832,6 +1839,17 @@
       .gate-card {
         width: min(420px, 100%);
         padding: 26px 24px 22px;
+        animation: gate-card-in .4s cubic-bezier(.22, 1, .36, 1) both;
+      }
+      @keyframes gate-card-in {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: none; }
+      }
+      .gate-loading {
+        margin: 0;
+        font-size: 13.5px;
+        letter-spacing: .02em;
+        color: var(--card-dim);
       }
       .gate-eyebrow {
         font-size: 11px;
@@ -1901,12 +1919,6 @@
         color: var(--card-dim);
       }
       .gate-form .btn-accent { margin-top: 4px; }
-      .gate-cta {
-        display: block;
-        margin-top: 20px;
-        text-align: center;
-        text-decoration: none;
-      }
       .gate-reload { margin-top: 12px; width: 100%; }
       .gate-switch {
         margin-top: 16px;
@@ -1922,6 +1934,9 @@
         cursor: pointer;
       }
       .gate-switch[disabled] { opacity: .5; }
+      @media (prefers-reduced-motion: reduce) {
+        .gate-card { animation: none; }
+      }
       /* the custom cursor is parked until the intro finishes, so the gate hands
          the pointer back to the browser */
       body.is-gated, body.is-gated a { cursor: auto !important; }
@@ -2190,8 +2205,7 @@
     <!-- The gate: sign-in, and the "finish setting up" card. It sits above the
          experience, so it carries its own copy of the theme toggle. -->
     <div class="gate" id="gate" hidden>
-      <div class="gate-bg" aria-hidden="true"></div>
-      <div class="gate-shade" aria-hidden="true"></div>
+      <div class="gate-scrim" aria-hidden="true"></div>
       <button class="theme-toggle gate-theme" id="gate-theme" type="button" role="switch" aria-label="Dark mode" data-cursor="Toggle">
         <span class="theme-knob" aria-hidden="true"></span>
         <span class="theme-icons" aria-hidden="true">
@@ -2675,21 +2689,31 @@
         // Lands the intro on Home with the same move every other arrival uses:
         // freeze the last Earth frame, open the portal at centre on the clay house,
         // expand it to full screen, then hand over to the real background.
+        // Paints the video's current frame across the scene canvas, which is what
+        // the portal transition opens over. The first-run hold calls it to keep
+        // the savanna on screen once the video element steps aside, and
+        // startExperience calls it again at the current size.
+        function freezeIntroFrame(force) {
+          if (hasFrozenScene && !force) return;
+          if (!preloaderVideo.videoWidth) return;
+          const d = Math.min(window.devicePixelRatio || 1, 2);
+          sceneCanvas.width = window.innerWidth * d;
+          sceneCanvas.height = window.innerHeight * d;
+          sceneCtx.setTransform(d, 0, 0, d, 0, 0);
+          sceneCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          drawCover(sceneCtx, preloaderVideo);
+          hasFrozenScene = true;
+        }
+
         async function startExperience() {
           const arrival = states.mercury.arrival;
           busy = true;
 
           try {
-            // 1. hold the Earth frame on canvas BEFORE the preloader fades
-            if (preloaderVideo.videoWidth) {
-              const d = Math.min(window.devicePixelRatio || 1, 2);
-              sceneCanvas.width = window.innerWidth * d;
-              sceneCanvas.height = window.innerHeight * d;
-              sceneCtx.setTransform(d, 0, 0, d, 0, 0);
-              sceneCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-              drawCover(sceneCtx, preloaderVideo);
-              hasFrozenScene = true;
-            }
+            // 1. hold the savanna frame on canvas BEFORE the preloader fades.
+            // It is redrawn here even when the first-run hold already froze it,
+            // so a window resize during the hold cannot leave it stretched.
+            freezeIntroFrame(true);
 
             // 2. the window shows the clay house for the current theme
             if (portalImage.getAttribute('src') !== arrival.src) portalImage.src = arrival.src;
@@ -2771,10 +2795,10 @@
             preloaderValEl.textContent = '100';
             preloaderCountEl.classList.add('is-leaving');
             document.body.classList.add('preload-complete');
-            startExperience();
             setTimeout(function() {
               preloaderCountEl.remove();
             }, 750);
+            onIntroEnded();
           }
 
           function onProgress() {
@@ -3119,12 +3143,7 @@
         function reportWrite(err) {
           if (err && err.kind === 'request' && err.error) toast(err.error);
         }
-        /* ---- GATE: sign in, or finish setting up ---- */
-        // The one absolute URL in this file. WRECK's onboarding is a page on the
-        // backend, not an API call, so it cannot be a relative link from here;
-        // every /api/* request stays same-origin.
-        const ONBOARDING_URL = 'https://wreck-alpha.vercel.app/app/onboarding';
-
+        /* ---- GATE: the floating card — sign in, setup, the plan reveal ---- */
         const gateEl = document.getElementById('gate');
         const gateCardEl = document.getElementById('gate-card');
 
@@ -3177,20 +3196,30 @@
             '<div class="gate-eyebrow">Almost there</div>' +
             '<h2 class="gate-title">Finish setting up your ' + esc(lexicon('plan', 'plan')) +
               '<span class="dot">.</span></h2>' +
-            '<p class="gate-sub">WRECK needs a few answers before it can build anything. ' +
-              'Setup opens in a new tab \u2014 sign in there with the same account, then come back.</p>' +
-            '<a class="btn-accent is-full gate-cta" href="' + ONBOARDING_URL +
-              '" target="_blank" rel="noopener noreferrer" data-cursor="Open">Open setup \u2192</a>' +
-            '<button class="btn-outline gate-reload" type="button" id="gate-reload" data-cursor="Reload">' +
-              'I\u2019ve finished, reload</button>';
+            '<p class="gate-sub">WRECK needs a few answers before it can build anything.</p>' +
+            '<button class="btn-outline gate-reload" type="button" id="gate-reload" data-cursor="Check">' +
+              'Check again</button>';
+        }
+
+        // Held on the savanna while /api/ui/me is still in the air.
+        function loadingHtml() {
+          return '<div class="gate-eyebrow">WRECK</div>' +
+            '<p class="gate-loading" role="status">Loading\u2026</p>';
         }
 
         function renderGate() {
-          gateCardEl.innerHTML = gateMode === 'onboarding' ? onboardingHtml() : authHtml();
+          gateCardEl.innerHTML =
+            gateMode === 'loading' ? loadingHtml() :
+            gateMode === 'onboarding' ? onboardingHtml() :
+            authHtml();
         }
 
         function showGate(mode) {
           gateMode = mode;
+          // Over a running app the card needs a backdrop; on the first run it
+          // must not have one, or it would hide the savanna behind it.
+          gateEl.classList.toggle('is-over-app',
+            document.body.classList.contains('intro-ready'));
           gateEl.hidden = false;
           document.body.classList.add('is-gated');
           renderGate();
@@ -3200,6 +3229,20 @@
           gateEl.hidden = true;
           gateCardEl.innerHTML = '';
           document.body.classList.remove('is-gated');
+        }
+
+        // The two ways the first-run card goes up, both over the frozen savanna.
+        function openSignIn(message) {
+          auth.mode = 'signin';
+          auth.busy = false;
+          auth.fields = null;
+          auth.error = message || '';
+          freezeIntroFrame();
+          showGate('signin');
+        }
+        function openSetup() {
+          freezeIntroFrame();
+          showGate('onboarding');
         }
 
         // Any 401, from any request, lands here: the session is gone, so the
@@ -3212,6 +3255,10 @@
           auth.error = '';
           auth.fields = null;
           auth.values.password = '';
+          // While the intro is still playing there is nothing to interrupt: the
+          // card goes up when the video lands, and routeFirstScreen decides
+          // which one.
+          if (!introEnded) return;
           showGate('signin');
         }
 
@@ -3234,7 +3281,7 @@
             auth.busy = false;
             auth.values.password = '';
             const me = await api.get('/api/ui/me');
-            await enter(me.data);
+            await enterAfterAuth(me.data);
           } catch (err) {
             auth.busy = false;
             if (err && err.kind === 'auth') return;   // the gate reset itself
@@ -3256,7 +3303,7 @@
               busyOff(btn);
               return;
             }
-            await enter(me.data);
+            await enterAfterAuth(me.data);
           } catch (err) {
             busyOff(btn);
           }
@@ -5240,11 +5287,18 @@
         seedNightLife();
 
         /* 12. BOOT ORDER */
-        // /api/ui/me decides what the first screen is: a 401 shows sign-in, an
-        // account that has not finished setup shows the setup card, and anyone
-        // else gets the snapshot, the intro video and the planets, for the
-        // server's today.
+        // The intro plays for everyone, immediately: /api/ui/me runs beside it
+        // rather than in front of it, so nothing waits on the network before the
+        // counter starts. When the video lands on the savanna, that answer picks
+        // the first screen — a signed-in, onboarded account flows straight into
+        // the house-window transition as it always did, and anyone else holds on
+        // the savanna with the floating card over it.
         let appStarted = false;
+        let introEnded = false;
+        let firstScreenDone = false;
+        let mePromise = null;
+        let meResult = null;
+        let snapPromise = null;
 
         function buildAllPanels() {
           buildPanel();
@@ -5266,7 +5320,7 @@
         async function refreshSnapshot() {
           const res = await api.get('/api/ui/snapshot');
           if (!res.data || !res.data.onboarded) {
-            showGate('onboarding');
+            openSetup();
             return false;
           }
           applySnapshot(res.data);
@@ -5286,30 +5340,112 @@
           render();
           requestAnimationFrame(draw);
           requestAnimationFrame(cursorLoop);
-          runPreloader();
         }
 
-        async function enter(me) {
-          if (!me || !me.onboarded) { showGate('onboarding'); return; }
-          const res = await api.get('/api/ui/snapshot');
-          if (!res.data || !res.data.onboarded) { showGate('onboarding'); return; }
-          applySnapshot(res.data);
-          hideGate();
+        // Lands on Home from wherever the card left off: the frozen savanna frame
+        // on the first run, or straight back to the app if the card had gone up
+        // over a session that was already running.
+        function enterHome(data) {
+          applySnapshot(data);
           startApp();
+          hideGate();
+          if (!document.body.classList.contains('intro-ready')) startExperience();
         }
 
-        async function boot() {
-          clearLegacyStorage();
+        // Signing in from the card: onboarded accounts go through, the rest get
+        // setup. Reached from the first run and from a 401 mid-session alike.
+        async function enterAfterAuth(me) {
+          if (!me || !me.onboarded) { openSetup(); return; }
+          let res;
           try {
-            const me = await api.get('/api/ui/me');
-            await enter(me.data);
+            res = await api.get('/api/ui/snapshot');
           } catch (err) {
-            if (err && err.kind === 'auth') return;   // the gate is already up
-            // No answer at boot: there is no UI to keep, so show sign-in and
-            // say why. The toast has already fired.
+            if (err && err.kind === 'auth') return;   // the card reset itself
             auth.error = (err && err.error) || NET_MESSAGE;
-            showGate('signin');
+            renderGate();
+            return;
           }
+          if (!res.data || !res.data.onboarded) { openSetup(); return; }
+          enterHome(res.data);
+        }
+
+        // The video has ended (or errored, or the bailout timer fired).
+        function onIntroEnded() {
+          if (introEnded) return;
+          introEnded = true;
+          routeFirstScreen();
+        }
+
+        // Waits for a request with the savanna held behind a quiet “Loading…”.
+        // The card only goes up if the wait is long enough to notice, so the
+        // common case — the answer already in hand, fetched while the video
+        // played — flows on with nothing flashing in between.
+        function waitOnSavanna(promise) {
+          const timer = setTimeout(function () {
+            freezeIntroFrame();
+            showGate('loading');
+          }, 250);
+          return promise.then(function (v) {
+            clearTimeout(timer);
+            return v;
+          }, function (err) {
+            clearTimeout(timer);
+            throw err;
+          });
+        }
+
+        async function routeFirstScreen() {
+          if (firstScreenDone) return;
+          firstScreenDone = true;
+
+          const res = meResult || await waitOnSavanna(mePromise);
+          const me = res.ok ? res.me : null;
+
+          if (!me) {
+            const err = res.err;
+            openSignIn(err && err.kind === 'auth' ? '' : ((err && err.error) || NET_MESSAGE));
+            return;
+          }
+          if (!me.onboarded) { openSetup(); return; }
+
+          // Prefetched the moment /api/ui/me came back onboarded, so by now it is
+          // almost always in hand already.
+          let snapRes;
+          try {
+            snapRes = await waitOnSavanna(snapPromise || api.get('/api/ui/snapshot'));
+          } catch (err) {
+            openSignIn(err && err.kind === 'auth' ? '' : ((err && err.error) || NET_MESSAGE));
+            return;
+          }
+          if (!snapRes.data || !snapRes.data.onboarded) { openSetup(); return; }
+          enterHome(snapRes.data);
+        }
+
+        function boot() {
+          clearLegacyStorage();
+
+          // Canvas layers and loops first, then the video: both run with no
+          // snapshot, and the chrome stays hidden until the intro lands.
+          startApp();
+          runPreloader();
+
+          mePromise = api.get('/api/ui/me').then(function (res) {
+            const me = res.data;
+            // Start the snapshot now rather than after the video, so a returning
+            // account's Home is ready the moment the intro ends.
+            if (me && me.onboarded) {
+              snapPromise = api.get('/api/ui/snapshot');
+              snapPromise.catch(function () {});   // awaited later; no loose rejection
+            }
+            return { ok: true, me: me };
+          }, function (err) {
+            return { ok: false, err: err };
+          });
+
+          mePromise.then(function (res) {
+            meResult = res;
+            if (introEnded) routeFirstScreen();
+          });
         }
 
         boot();
